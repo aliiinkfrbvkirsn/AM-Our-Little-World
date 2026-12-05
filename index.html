@@ -368,7 +368,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:poi
   <div class="chat-heading"><div><b>Ваш диалог</b><small>Только вы вдвоём 💗</small></div><span class="chat-secure">A&M · PRIVATE</span></div>
   <div id="stickerTray" class="sticker-tray" hidden></div>
   <div id="chatlog" class="chatlog" role="log" aria-live="polite" aria-relevant="additions text"></div>
-  <form id="chatForm" class="chat-composer"><button id="stickerPickerBtn" class="sticker-open" type="button" aria-label="Мои стикеры" title="Мои стикеры">☺</button><input id="chatInput" class="field" aria-label="Сообщение" placeholder="Написать сообщение..." maxlength="500" autocomplete="off"><input id="stickerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden><button id="stickerAddBtn" class="sticker-add" type="button" aria-label="Добавить свой стикер" title="Добавить стикер">＋</button><button class="chat-send" type="submit" aria-label="Отправить сообщение">➤</button></form>
+  <form id="chatForm" class="chat-composer"><button id="stickerPickerBtn" class="sticker-open" type="button" aria-label="Мои стикеры" title="Мои стикеры" aria-expanded="false">☺</button><input id="chatInput" class="field" aria-label="Сообщение" placeholder="Написать сообщение..." maxlength="500" autocomplete="off"><input id="stickerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden><button id="stickerAddBtn" class="sticker-add" type="button" aria-label="Добавить свой стикер" title="Добавить стикер">＋</button><button class="chat-send" type="submit" aria-label="Отправить сообщение">➤</button></form>
  </div>
  <p class="hint chat-note">Сообщения сохраняются в общем пространстве A&M и синхронизируются между вашими аккаунтами.</p>
 </section>
@@ -739,7 +739,23 @@ $('#chatForm').addEventListener('submit',async e=>{
   alert('Сообщение не удалось сохранить в облаке. Проверь интернет и попробуй ещё раз.\n'+(error.message||''));
  }finally{button.disabled=false;input.focus({preventScroll:true})}
 });
-$('#stickerPickerBtn').addEventListener('click',()=>{const tray=$('#stickerTray');tray.hidden=!tray.hidden;if(!tray.hidden)renderStickerTray()});
+function toggleStickerTray(forceOpen){
+ const tray=document.getElementById('stickerTray');
+ const button=document.getElementById('stickerPickerBtn');
+ if(!tray||!button)return;
+ const open=typeof forceOpen==='boolean'?forceOpen:tray.hidden;
+ tray.hidden=!open;
+ tray.style.display=open?'grid':'none';
+ button.setAttribute('aria-expanded',String(open));
+ if(open)renderStickerTray();
+}
+document.getElementById('stickerPickerBtn').addEventListener('click',e=>{
+ e.preventDefault();e.stopPropagation();toggleStickerTray();
+});
+document.getElementById('stickerPickerBtn').addEventListener('pointerup',e=>{
+ e.preventDefault();e.stopPropagation();
+});
+
 $('#stickerAddBtn').addEventListener('click',()=>$('#stickerFile').click());
 $('#stickerFile').addEventListener('change',async e=>{
  const file=e.target.files?.[0];e.target.value='';if(!file)return;
