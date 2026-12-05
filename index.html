@@ -107,7 +107,7 @@ async function storeMedia(file){const db=await openMediaDb();return new Promise(
 async function getMedia(){const db=await openMediaDb();return new Promise((resolve,reject)=>{const req=db.transaction('media','readonly').objectStore('media').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)})}
 async function deleteMedia(id){const db=await openMediaDb();return new Promise((resolve,reject)=>{const tx=db.transaction('media','readwrite');tx.objectStore('media').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
 async function renderPhotos(){
- const grid=$('#photoGrid');grid.innerHTML='';
+ const grid=$('#photoGrid');grid.querySelectorAll('[data-object-url]').forEach(el=>URL.revokeObjectURL(el.dataset.objectUrl));grid.innerHTML='';
  const legacy=(data.photos||[]).map((src,i)=>({id:'legacy-'+i,type:'image/legacy',src}));
  let records=[];try{records=await getMedia()}catch(e){grid.innerHTML='<div class="empty" style="grid-column:1/-1">Хранилище медиа недоступно в этом браузере.</div>';return}
  const all=[...legacy,...records];
@@ -119,7 +119,7 @@ async function renderPhotos(){
  picker.querySelectorAll('[data-sticker]').forEach(b=>b.onclick=()=>{data.stickers.push({id:crypto.randomUUID(),emoji:b.dataset.sticker});localStorage.setItem(KEY,JSON.stringify(data));renderStickerWall()});
  renderStickerWall();
 }
-function renderStickerWall(){$('#stickerWall').innerHTML=(data.stickers||[]).length?data.stickers.map(s=>'<div class="sticker-item">'+s.emoji+'<button type="button" data-remove-sticker="'+s.id+'" aria-label="Убрать стикер">×</button></div>').join():'<div class="hint">Пока стикеров нет — выберите понравившиеся выше 💗</div>';document.querySelectorAll('[data-remove-sticker]').forEach(b=>b.onclick=()=>{data.stickers=data.stickers.filter(s=>s.id!==b.dataset.removeSticker);localStorage.setItem(KEY,JSON.stringify(data));renderStickerWall()})}
+function renderStickerWall(){$('#stickerWall').innerHTML=(data.stickers||[]).length?data.stickers.map(s=>'<div class="sticker-item">'+s.emoji+'<button type="button" data-remove-sticker="'+s.id+'" aria-label="Убрать стикер">×</button></div>').join(''):'<div class="hint">Пока стикеров нет — выберите понравившиеся выше 💗</div>';document.querySelectorAll('[data-remove-sticker]').forEach(b=>b.onclick=()=>{data.stickers=data.stickers.filter(s=>s.id!==b.dataset.removeSticker);localStorage.setItem(KEY,JSON.stringify(data));renderStickerWall()})}
 function renderAll(){renderCounter();renderChat();renderNotes();renderDates();renderPhotos();$('#startDate').value=data.startDate}
 $('#chatForm').addEventListener('submit',e=>{e.preventDefault();let text=$('#chatInput').value.trim();if(!text)return;data.messages.push({text,author:'Мухаммад Али',time:Date.now()});$('#chatInput').value='';save()});
 $('#noteForm').addEventListener('submit',e=>{e.preventDefault();data.notes.push({id:crypto.randomUUID(),text:$('#noteText').value.trim(),author:$('#noteAuthor').value.trim()||'Мухаммад Али',time:Date.now()});$('#noteText').value='';save()});
