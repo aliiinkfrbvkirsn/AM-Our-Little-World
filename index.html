@@ -91,11 +91,12 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{max-width:900px;ma
 const $=s=>document.querySelector(s);
 const KEY='am_our_world_v1';
 const defaults={startDate:'',messages:[],notes:[],dates:[],photos:[],stickers:[]};
-let data={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};
-function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+let data={...defaults};
+try{const stored=localStorage.getItem(KEY);if(stored){const parsed=JSON.parse(stored);if(parsed&&typeof parsed==='object')data={...defaults,...parsed}}}catch(error){console.warn('Не удалось прочитать локальные данные A&M:',error)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(error){alert('Не удалось сохранить данные: возможно, в браузере закончилось место.')}renderAll()}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));history.replaceState(null,'','#'+id);if(id==='chat')$('#chatInput').focus({preventScroll:true})}
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+document.addEventListener('click',event=>{const button=event.target.closest('[data-go]');if(button){event.preventDefault();go(button.dataset.go)}});
 function renderCounter(){if(!data.startDate){$('#counter').innerHTML='<div class="count"><b>♡</b><small>Укажите дату знакомства в настройках</small></div>';return}let start=new Date(data.startDate+'T00:00:00');let days=Math.max(0,Math.floor((new Date().setHours(0,0,0,0)-start.getTime())/86400000));$('#counter').innerHTML=`<div class="count"><b>${days}</b><small>дней</small></div><div class="count"><b>${Math.floor(days/30)}</b><small>примерно месяцев</small></div><div class="count"><b>∞</b><small>воспоминаний впереди</small></div>`}
 function renderChat(){$('#chatlog').innerHTML=data.messages.length?data.messages.map(m=>`<div class="message ${m.author==='Мухаммад Али'?'mine':''}">${esc(m.text)}<small>${esc(m.author)} · ${new Date(m.time).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})}</small></div>`).join(''):'<div class="empty">Пока здесь тихо. Напишите первое сообщение ✨</div>';$('#chatlog').scrollTop=$('#chatlog').scrollHeight}
 function renderNotes(){$('#notesList').innerHTML=data.notes.length?data.notes.slice().reverse().map(n=>`<div class="item"><div><b>${esc(n.author||'Без подписи')}</b><p>${esc(n.text)}</p><small>${new Date(n.time).toLocaleDateString('ru-RU')}</small></div><button class="btn danger" data-delete-note="${n.id}" aria-label="Удалить послание">×</button></div>`).join(''):'<div class="empty">Здесь появятся ваши послания 💌</div>';document.querySelectorAll('[data-delete-note]').forEach(b=>b.onclick=()=>{data.notes=data.notes.filter(n=>n.id!==b.dataset.deleteNote);save()})}
