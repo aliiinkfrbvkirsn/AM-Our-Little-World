@@ -316,11 +316,10 @@ function startRealtimeSync(){
    if(!row||row.title!=='app_state'||payload.eventType==='DELETE')return;
    if(row.metadata?.updated_by===currentUser?.id)return;
    if(remoteRefreshTimer)clearTimeout(remoteRefreshTimer);
-   const refreshDelay=Math.max(250,1900-(Date.now()-lastLocalEditAt));
-   remoteRefreshTimer=setTimeout(async()=>{
+   const refreshRemoteState=async()=>{
     if(!cloudReady||!currentUser)return;
     if(Date.now()-lastLocalEditAt<1800){
-     remoteRefreshTimer=setTimeout(()=>startRealtimeSync(),1900-(Date.now()-lastLocalEditAt));
+     remoteRefreshTimer=setTimeout(refreshRemoteState,Math.max(250,1900-(Date.now()-lastLocalEditAt)));
      return;
     }
     const {data:remote,error}=await sb.rpc('load_shared_state');
@@ -330,7 +329,9 @@ function startRealtimeSync(){
     try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
     renderAll();
     applyingRemote=false;
-   },refreshDelay);
+   };
+   const refreshDelay=Math.max(250,1900-(Date.now()-lastLocalEditAt));
+   remoteRefreshTimer=setTimeout(refreshRemoteState,refreshDelay);
   })
   .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('A&M realtime status:',status)});
 }
