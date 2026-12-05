@@ -260,12 +260,17 @@ async function cloudMediaRows(types){const {data:rows,error}=await sb.from('shar
 const gallerySelections={photos:new Set(),personal:new Set()};
 const galleryModes={photos:false,personal:false};
 function updateGallerySelectionUI(which){
- const root=$('#'+(which==='photos'?'photoBulkTools':'personalBulkTools'));if(!root)return;
+ const toolbar=$('#'+(which==='photos'?'photoBulkTools':'personalBulkTools'));
+ const grid=$('#'+(which==='photos'?'photoGrid':'personalGrid'));
  const selected=gallerySelections[which];
- const count=root.querySelector('[data-role="bulk-delete"]');if(count)count.textContent='Удалить выбранное ('+selected.size+')';
- root.querySelectorAll('.media-card[data-item-id]').forEach(card=>{
-  const on=selected.has(card.dataset.itemId);card.classList.toggle('is-selected',on);
-  const check=card.querySelector('.media-select');if(check)check.checked=on;
+ const count=toolbar?.querySelector('[data-role="bulk-delete"]');
+ if(count)count.textContent='Удалить выбранное ('+selected.size+')';
+ if(!grid)return;
+ grid.querySelectorAll('.media-card[data-item-id]').forEach(card=>{
+  const on=selected.has(String(card.dataset.itemId));
+  card.classList.toggle('is-selected',on);
+  const check=card.querySelector('.media-select');
+  if(check)check.checked=on;
  });
 }
 function galleryToolbar(which,items){
@@ -279,7 +284,7 @@ function galleryToolbar(which,items){
  make('Отмена','',()=>{galleryModes[which]=false;selected.clear();which==='photos'?renderPhotos():renderPersonal()});
 }
 function appendGalleryCard(grid,item,url,which,kind,categoryText=''){
- const card=document.createElement('div');card.dataset.itemId=String(item.id);card.className='media-card'+(galleryModes[which]?' select-mode':'')+(gallerySelections[which].has(item.id)?' is-selected':'');
+ const card=document.createElement('div');card.dataset.itemId=String(item.id);card.className='media-card'+(galleryModes[which]?' select-mode':'')+(gallerySelections[which].has(String(item.id))?' is-selected':'');
  if(kind==='video'){const v=document.createElement('video');v.controls=!galleryModes[which];v.playsInline=true;v.preload='metadata';v.src=url;card.appendChild(v)}
  else{const img=document.createElement('img');img.alt='Фото';img.src=url;card.appendChild(img)}
  if(categoryText){const category=document.createElement('div');category.className='hint';category.style.padding='7px 9px';category.textContent=categoryText;card.appendChild(category)}
