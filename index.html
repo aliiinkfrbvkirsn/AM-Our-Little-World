@@ -32,7 +32,9 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{max-width:900px;ma
   <button class="tile" data-go="notes"><span class="ico">💌</span><b>Послания</b><small>Слова, которые хочется сохранить</small></button>
   <button class="tile" data-go="photos"><span class="ico">📸</span><b>Альбом</b><small>Ваши общие моменты</small></button>
   <button class="tile" data-go="dates"><span class="ico">🗓️</span><b>Календарь</b><small>Особенные даты и планы</small></button>
+  <!-- ИГРА ВРЕМЕННО ОТКЛЮЧЕНА. Чтобы вернуть, убери HTML-комментарии вокруг этой кнопки.
   <button class="tile" data-go="games"><span class="ico">🎮</span><b>Мини-игра</b><small>Насколько хорошо вы знаете друг друга?</small></button>
+  -->
   <button class="tile" data-go="settings"><span class="ico">⚙️</span><b>Настройки</b><small>Дата знакомства и данные</small></button>
  </div>
  <div class="panel"><h3>✨ Маленькое напоминание</h3><div id="daily" class="muted">Самые ценные моменты часто состоят из простых вещей.</div></div>
@@ -70,11 +72,13 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{max-width:900px;ma
  <div class="panel"><div id="datesList" class="list"></div></div>
 </section>
 
+<!-- ИГРА ВРЕМЕННО ОТКЛЮЧЕНА. Чтобы вернуть, убери HTML-комментарии вокруг этого раздела.
 <section id="games" class="view">
  <button class="back" data-go="home">← На главную</button><div class="section-head"><h2>🎮 Насколько вы знакомы?</h2></div>
  <div class="panel"><p id="question" style="font-size:18px;font-weight:700">Кто чаще первым предлагает посмотреть фильм?</p><div id="answers" class="list"></div><p id="gameResult" class="muted"></p><button id="nextQuestion" class="btn secondary" style="margin-top:12px">Следующий вопрос</button></div>
  <p class="hint">Это игра для разговора: здесь нет неправильных ответов.</p>
 </section>
+-->
 
 <section id="settings" class="view">
  <button class="back" data-go="home">← На главную</button><div class="section-head"><h2>⚙️ Настройки</h2></div>
@@ -130,12 +134,14 @@ $('#photoInput').addEventListener('change',e=>handleMediaUpload(e,'image'));
 $('#videoInput').addEventListener('change',e=>handleMediaUpload(e,'video'))
 $('#customStickerInput').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Выбери изображение для стикера.');e.target.value='';return}try{await storeMedia(file,'sticker');renderStickerWall()}catch(err){alert('Не удалось сохранить стикер. Возможно, закончилось место в браузере.')}e.target.value=''});
 $('#saveStart').onclick=()=>{data.startDate=$('#startDate').value;save()};
+/* ИГРА ВРЕМЕННО ОТКЛЮЧЕНА. Чтобы вернуть, раскомментируй этот блок.
 const qs=['Кто чаще первым предлагает посмотреть фильм?','Какой совместный день вы хотели бы повторить?','Кто обычно дольше выбирает, что поесть?','Какое место вам обоим хотелось бы посетить?','Что поднимает настроение после сложного дня?'];let qi=0;
 function showQ(){$('#question').textContent=qs[qi];$('#gameResult').textContent='';$('#answers').innerHTML=['Мухаммад Али','Адеми','Оба','Зависит от ситуации'].map(a=>`<button class="btn secondary" data-answer="${a}">${a}</button>`).join('');document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{$('#gameResult').textContent='Ваш ответ: '+b.dataset.answer+' — обсудите, совпали ли ваши мнения 😊';document.querySelectorAll('[data-answer]').forEach(x=>x.disabled=true)})}
 $('#nextQuestion').onclick=()=>{qi=(qi+1)%qs.length;showQ()};
+*/
 $('#exportData').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='am-our-world-backup.json';a.click();URL.revokeObjectURL(url)};
 $('#clearData').onclick=()=>{if(confirm('Точно очистить все локальные данные приложения? Сначала сделай экспорт.')){data={...defaults};save()}};
 const sayings=['Самые ценные моменты часто состоят из простых вещей.','Не забывайте замечать маленькие поводы для радости.','Одно доброе сообщение может сделать чей-то день лучше.','Пусть здесь копятся хорошие воспоминания.'];$('#daily').textContent=sayings[new Date().getDate()%sayings.length];
-renderAll();showQ();if(location.hash&&document.querySelector(location.hash+'.view'))go(location.hash.slice(1));
+renderAll();/* showQ(); — игра временно отключена */if(location.hash&&document.querySelector(location.hash+'.view'))go(location.hash.slice(1));
 </script>
 </body></html>
