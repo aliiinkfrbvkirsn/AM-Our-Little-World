@@ -249,6 +249,29 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:poi
  .hero,.hero:after{animation:none!important}
 }
 
+
+/* Instagram-inspired A&M direct chat */
+.chat-panel{padding:0;overflow:hidden;border-radius:23px;background:linear-gradient(180deg,#1b1729,#14121f)}
+.chat-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 17px;border-bottom:1px solid #ffffff12;background:#ffffff05}
+.chat-heading b{display:block;font-size:15px}.chat-heading small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.chat-secure{font-size:9px;letter-spacing:.12em;color:#e7b4d0;border:1px solid #e7a2d32b;background:#e68db514;border-radius:99px;padding:6px 8px;white-space:nowrap}
+.chatlog{display:flex;flex-direction:column;gap:7px;max-height:min(58vh,620px);min-height:300px;overflow-y:auto;overscroll-behavior:contain;padding:16px 12px 18px;scrollbar-width:thin;scrollbar-color:#665477 transparent}
+.chat-day{align-self:center;margin:8px 0 10px;padding:5px 10px;border-radius:99px;background:#ffffff0b;color:#aaa2b9;font-size:10px}
+.chat-row{display:flex;width:100%;align-items:flex-end}.chat-row.is-mine{justify-content:flex-end}.chat-row.is-theirs{justify-content:flex-start}
+.chat-row .message{display:flex;flex-direction:column;width:fit-content;max-width:min(82%,460px);min-width:64px;padding:9px 12px 7px;border-radius:19px 19px 19px 5px;background:linear-gradient(145deg,#302a43,#272238);border:1px solid #ffffff12;box-shadow:0 4px 13px #0002;overflow-wrap:anywhere;word-break:break-word}
+.chat-row.is-mine .message{border-radius:19px 19px 5px 19px;background:linear-gradient(135deg,#854967,#5a385c);border-color:#ffffff1c}
+.chat-author{font-size:10px;font-weight:750;color:#f4b6d2;margin-bottom:3px}.chat-row.is-mine .chat-author{color:#ffd0e4}
+.chat-text{font-size:14px;line-height:1.45;white-space:pre-wrap;color:#fff}
+.chat-row .chat-time{align-self:flex-end;margin:4px 0 0;color:#d2c4d8;font-size:9px;line-height:1}
+.chat-empty{margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;padding:35px 12px;color:var(--muted)}
+.chat-empty span{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;font-size:28px;color:#ffacd0;background:linear-gradient(145deg,#56354e,#332c4c);border:1px solid #ffffff18;margin-bottom:5px}
+.chat-empty b{color:#f4edf9;font-size:14px}.chat-empty small{font-size:12px}
+.chat-composer{display:flex;align-items:center;gap:9px;padding:12px;border-top:1px solid #ffffff12;background:#100e1bcc}
+.chat-composer .field{flex:1;min-width:0;min-height:46px;border-radius:99px;padding:11px 16px;background:#211d30;border-color:#ffffff17}
+.chat-send{flex:0 0 46px;width:46px;height:46px;border:0;border-radius:50%;font-size:20px;font-weight:800;color:#28182d;background:linear-gradient(135deg,#ff9fc8,#b4a0ff);box-shadow:0 6px 17px #d56b9d30;transition:transform .16s,filter .16s}
+.chat-send:active{transform:scale(.94);filter:brightness(1.08)}.chat-note{margin:12px 3px 0;line-height:1.5}
+@media(max-width:420px){.chatlog{min-height:280px;max-height:56vh;padding:13px 9px 16px}.chat-row .message{max-width:86%}.chat-heading{padding:14px}.chat-composer{padding:10px}}
+@media(prefers-reduced-motion:reduce){.chat-send{transition:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -337,8 +360,12 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:poi
 
 <section id="chat" class="view">
  <button class="back" data-go="home">← На главную</button><div class="section-head"><h2>💬 Сообщения</h2><span class="pill">общее облако A&M</span></div>
- <div class="panel"><div id="chatlog" class="chatlog"></div><form id="chatForm" class="row"><input id="chatInput" class="field" aria-label="Сообщение" placeholder="Написать сообщение..." required maxlength="500"><button class="btn">➤</button></form></div>
- <p class="hint">Сообщения сохраняются в общем пространстве A&M и синхронизируются между вашими аккаунтами.</p>
+ <div class="panel chat-panel">
+  <div class="chat-heading"><div><b>Ваш диалог</b><small>Только вы вдвоём 💗</small></div><span class="chat-secure">A&M · PRIVATE</span></div>
+  <div id="chatlog" class="chatlog" role="log" aria-live="polite" aria-relevant="additions text"></div>
+  <form id="chatForm" class="chat-composer"><input id="chatInput" class="field" aria-label="Сообщение" placeholder="Написать сообщение..." required maxlength="500" autocomplete="off"><button class="chat-send" type="submit" aria-label="Отправить сообщение">➤</button></form>
+ </div>
+ <p class="hint chat-note">Сообщения сохраняются в общем пространстве A&M и синхронизируются между вашими аккаунтами.</p>
 </section>
 
 <section id="notes" class="view">
@@ -563,7 +590,21 @@ function renderNextEvent(){
  root.innerHTML='<div class="next-event-title">'+esc(e.name)+'</div><div class="next-event-meta">'+date+'</div><div class="next-event-days">'+(e.days===0?'Сегодня! 💗':e.days===1?'Уже завтра ✨':'Через '+e.days+' '+word)+'</div>';
 }
 function renderCounter(){if(!data.startDate){$('#counter').innerHTML='<div class="count"><b>♡</b><small>Укажите дату знакомства в настройках</small></div>';return}let start=new Date(data.startDate+'T00:00:00');if(Number.isNaN(start.getTime())){$('#counter').innerHTML='<div class="count"><b>♡</b><small>Проверьте дату знакомства в настройках</small></div>';return}let days=Math.max(0,Math.floor((new Date().setHours(0,0,0,0)-start.getTime())/86400000));$('#counter').innerHTML=`<div class="count"><b>${days}</b><small>дней</small></div><div class="count"><b>${Math.floor(days/30)}</b><small>примерно месяцев</small></div><div class="count"><b>∞</b><small>воспоминаний впереди</small></div>`}
-function renderChat(){$('#chatlog').innerHTML=data.messages.length?data.messages.map(m=>`<div class="message ${m.author==='Мухаммад Али'?'mine':''}">${esc(m.text)}<small>${esc(m.author)} · ${new Date(m.time).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})}</small></div>`).join(''):'<div class="empty">Пока здесь тихо. Напишите первое сообщение ✨</div>';$('#chatlog').scrollTop=$('#chatlog').scrollHeight}
+function renderChat(){
+ const log=$('#chatlog');if(!log)return;
+ if(!data.messages.length){log.innerHTML='<div class="chat-empty"><span>♡</span><b>Ваш разговор начинается здесь</b><small>Напишите первое сообщение друг другу</small></div>';return}
+ const today=new Date();today.setHours(0,0,0,0);
+ let previousDay='';
+ log.innerHTML=data.messages.map(m=>{
+  const own=!!currentDisplayName&&m.author===currentDisplayName;
+  const date=new Date(m.time||Date.now()),dayKey=date.toLocaleDateString('ru-RU');
+  let separator='';
+  if(dayKey!==previousDay){const d=new Date(date);d.setHours(0,0,0,0);separator='<div class="chat-day">'+(d.getTime()===today.getTime()?'Сегодня':dayKey)+'</div>';previousDay=dayKey}
+  const time=date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+  return separator+'<div class="chat-row '+(own?'is-mine':'is-theirs')+'"><div class="message '+(own?'mine':'')+'"><div class="chat-author">'+esc(m.author||'Участник A&M')+'</div><div class="chat-text">'+esc(m.text||'')+'</div><small class="chat-time">'+time+'</small></div></div>';
+ }).join('');
+ log.scrollTop=log.scrollHeight;
+}
 function renderNotes(){$('#notesList').innerHTML=data.notes.length?data.notes.slice().reverse().map(n=>`<div class="item"><div><b>${esc(n.author||'Без подписи')}</b><p>${esc(n.text)}</p><small>${new Date(n.time).toLocaleDateString('ru-RU')}</small></div><button class="btn danger" data-delete-note="${n.id}" aria-label="Удалить послание">×</button></div>`).join(''):'<div class="empty">Здесь появятся ваши послания 💌</div>';document.querySelectorAll('[data-delete-note]').forEach(b=>b.onclick=()=>{data.notes=data.notes.filter(n=>n.id!==b.dataset.deleteNote);save()})}
 function renderDates(){$('#datesList').innerHTML=data.dates.length?data.dates.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(d=>`<div class="item"><div><b>${esc(d.name)}</b><p>${new Date(d.date+'T00:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}</p></div><button class="btn danger" data-delete-date="${d.id}" aria-label="Удалить дату">×</button></div>`).join(''):'<div class="empty">Добавьте дату, которую хочется помнить.</div>';document.querySelectorAll('[data-delete-date]').forEach(b=>b.onclick=()=>{data.dates=data.dates.filter(d=>d.id!==b.dataset.deleteDate);save()})}
 let mediaDbPromise;
