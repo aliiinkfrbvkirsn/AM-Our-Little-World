@@ -122,6 +122,12 @@ async function activateSession(session){
    return;
  }
  currentDisplayName=member.display_name;
+ const cloudResult=await sb.rpc('load_shared_state');
+ if(cloudResult.error){authMessage('Не удалось загрузить общие данные: '+cloudResult.error.message);return}
+ const cloudState=cloudResult.data||{};
+ if(Object.keys(cloudState).length){data={...defaults,...data,...cloudState};data.photos=[];try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+ else{const seed={...data,photos:[]};const {error:seedError}=await sb.rpc('save_shared_state',{payload:seed});if(seedError){authMessage('Не удалось создать общее хранилище: '+seedError.message);return}}
+ cloudReady=true;
  document.querySelector('#authName').disabled=false;
  authGate.hidden=true;appRoot.hidden=false;
  const nameEl=document.querySelector('.hero h1');
