@@ -368,10 +368,10 @@ async function uploadOneFile(file,kind,isPersonal){
 async function uploadWithButton(inputId,kind,buttonId,isPersonal=false){
  const input=$('#'+inputId),button=$('#'+buttonId);if(!input||!input.files||!input.files.length){alert('Сначала выбери файл.');return}
  if(!currentUser){alert('Сначала войди в аккаунт.');return}
- const files=Array.from(input.files),oldText=button.textContent;let done=0,failed=[];
+ const files=Array.from(input.files),oldText=button.textContent,uploadKind=(isPersonal&&kind==='photo')?'image':kind;let done=0,failed=[];
  button.disabled=true;
  try{
-  let next=0;const workers=Array.from({length:Math.min(3,files.length)},async()=>{while(true){const index=next++;if(index>=files.length)return;try{await uploadOneFile(files[index],kind,isPersonal)}catch(err){failed.push(files[index].name+': '+err.message)}finally{done++;button.textContent='Загрузка '+done+'/'+files.length+'…'}}});
+  let next=0;const workers=Array.from({length:Math.min(3,files.length)},async()=>{while(true){const index=next++;if(index>=files.length)return;try{await uploadOneFile(files[index],uploadKind,isPersonal)}catch(err){failed.push(files[index].name+': '+err.message)}finally{done++;button.textContent='Загрузка '+done+'/'+files.length+'…'}}});
   button.textContent='Загрузка 0/'+files.length+'…';await Promise.all(workers);
   if(failed.length)alert('Не удалось загрузить некоторые файлы:\n'+failed.join('\n'));
   else alert('Готово! Загружено файлов: '+done);
