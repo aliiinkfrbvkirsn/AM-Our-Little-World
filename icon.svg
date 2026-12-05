@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9fc8"/><stop offset=".52" stop-color="#9d79c9"/><stop offset="1" stop-color="#25203f"/></linearGradient>
+ <linearGradient id="heart" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff4fa"/><stop offset="1" stop-color="#ffc0dc"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<rect width="512" height="512" rx="118" fill="url(#bg)"/>
+<circle cx="92" cy="90" r="115" fill="#fff" opacity=".10"/>
+<circle cx="420" cy="430" r="155" fill="#ffb5d5" opacity=".12"/>
+<path d="M256 355C214 319 119 257 119 177c0-47 34-80 78-80 28 0 48 15 59 39 12-24 32-39 60-39 44 0 78 33 78 80 0 80-95 142-138 178Z" fill="#160f2b" opacity=".22" filter="url(#shadow)" transform="translate(0 13)"/>
+<path d="M256 345C214 309 119 247 119 167c0-47 34-80 78-80 28 0 48 15 59 39 12-24 32-39 60-39 44 0 78 33 78 80 0 80-95 142-138 178Z" fill="url(#heart)" stroke="#fff" stroke-opacity=".72" stroke-width="7"/>
+<text x="256" y="250" text-anchor="middle" font-family="Arial,sans-serif" font-size="91" font-weight="800" letter-spacing="-8" fill="#53345f">A&amp;M</text>
+<path d="M167 391c27 20 57 30 89 30s62-10 89-30" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="8" stroke-linecap="round"/>
+<circle cx="105" cy="300" r="8" fill="#fff" opacity=".75"/><circle cx="411" cy="118" r="10" fill="#fff" opacity=".8"/>
+</svg>
