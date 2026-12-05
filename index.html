@@ -27,22 +27,23 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{max-width:900px;ma
   <div class="auth-mark">♡</div>
   <h1>A&M — наше маленькое пространство</h1>
   <p class="muted">Войдите или создайте аккаунт, чтобы пользоваться общим пространством.</p>
-  <div class="auth-fields">
-    <label>Ваше имя
-      <select id="authName">
-        <option value="Мухаммад Али">Мухаммад Али</option>
-        <option value="Адеми">Адеми</option>
-      </select>
-    </label>
-    <label>Email<input id="authEmail" type="email" autocomplete="email" required placeholder="name@example.com"></label>
-    <label>Пароль<input id="authPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Не менее 8 символов"></label>
-    <label id="inviteLabel">Код приглашения<input id="authInvite" type="text" autocomplete="off" placeholder="Введите ваш персональный код"></label>
-  </div>
-  <div class="auth-actions">
-    <button id="authSubmit" class="btn" type="submit" form="authForm">Создать аккаунт</button>
-    <button id="authMode" class="btn secondary" type="button">Уже есть аккаунт? Войти</button>
-  </div>
-  <form id="authForm" aria-label="Форма авторизации"></form>
+  <form id="authForm">
+    <div class="auth-fields">
+      <label>Ваше имя
+        <select id="authName">
+          <option value="Мухаммад Али">Мухаммад Али</option>
+          <option value="Адеми">Адеми</option>
+        </select>
+      </label>
+      <label>Email<input id="authEmail" type="email" autocomplete="email" required placeholder="name@example.com"></label>
+      <label>Пароль<input id="authPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Не менее 8 символов"></label>
+      <label id="inviteLabel">Код приглашения<input id="authInvite" type="text" autocomplete="off" placeholder="Введите ваш персональный код"></label>
+    </div>
+    <div class="auth-actions">
+      <button id="authSubmit" class="btn" type="submit">Создать аккаунт</button>
+      <button id="authMode" class="btn secondary" type="button">Уже есть аккаунт? Войти</button>
+    </div>
+  </form>
   <div id="authStatus" role="status" aria-live="polite"></div>
 </section>
 
