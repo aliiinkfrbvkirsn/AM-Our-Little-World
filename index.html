@@ -408,6 +408,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:poi
 <section id="settings" class="view">
  <button class="back" data-go="home">← На главную</button><div class="section-head"><h2>⚙️ Настройки</h2></div>
  <div class="panel"><h3>Дата знакомства</h3><label class="hint" for="startDate">Выберите дату, с которой считать дни</label><input id="startDate" type="date" class="field" style="margin-top:8px"><button id="saveStart" class="btn" style="margin-top:10px">Сохранить</button></div>
+ <div class="panel"><h3>Уведомления о сообщениях</h3><p class="hint">Разрешите уведомления, чтобы получать сообщения даже когда A&M закрыто.</p><button id="enablePush" class="btn" type="button">Включить уведомления</button><p id="pushStatus" class="hint" aria-live="polite"></p></div>
  <div class="panel data-tools-panel"><h3>Данные приложения</h3><p class="hint">JSON-копия сохраняет записи и настройки. Фото и видео остаются отдельно в облачном альбоме.</p><div class="row"><button id="exportData" class="btn secondary">Экспорт данных</button><button id="clearData" class="btn danger">Сбросить кэш</button></div></div>
  <div class="panel"><h3>Важно о приватности</h3><p class="muted">Записи и настройки синхронизируются через аккаунты A&M. Фото и видео хранятся отдельно в закрытом облачном альбоме. Не передавайте пароль и коды приглашения другим людям.</p></div>
 </section>
@@ -697,7 +698,7 @@ async function uploadCloudMedia(file,kind){
  if(rowError){await sb.storage.from('couple-media').remove([path]);throw rowError}
 }
 function renderAll(){renderCounter();renderChat();renderNotes();renderDates();renderNextEvent();renderPhotos();$('#startDate').value=data.startDate}
-$('#chatForm').addEventListener('submit',e=>{e.preventDefault();let text=$('#chatInput').value.trim();if(!text)return;data.messages.push({text,author:currentDisplayName||'Мухаммад Али',time:Date.now()});$('#chatInput').value='';save()});
+$('#chatForm').addEventListener('submit',e=>{e.preventDefault();let text=$('#chatInput').value.trim();if(!text)return;data.messages.push({text,author:currentDisplayName||'Мухаммад Али',time:Date.now()});$('#chatInput').value='';save();sendAMPush(text)});
 $('#noteForm').addEventListener('submit',e=>{e.preventDefault();data.notes.push({id:crypto.randomUUID(),text:$('#noteText').value.trim(),author:$('#noteAuthor').value.trim()||currentDisplayName||'Мухаммад Али',time:Date.now()});$('#noteText').value='';save()});
 $('#dateForm').addEventListener('submit',e=>{e.preventDefault();data.dates.push({id:crypto.randomUUID(),name:$('#dateName').value.trim(),date:$('#dateValue').value});$('#dateName').value='';$('#dateValue').value='';save()});
 async function compressPhoto(file){
@@ -807,6 +808,44 @@ const sayings=['Самые ценные моменты часто состоят
  window.addEventListener('resize',()=>{px=innerWidth/2;py=innerHeight/2;schedule()},{passive:true});
  px=innerWidth/2;py=innerHeight/2;schedule();
 })();
+
+
+const AM_PUSH_PUBLIC_KEY='BA_pwOtyMr6HvU_WpIyebNapZJyKHWexV1sh3C6mOmgkvSI';
+function amBase64ToBytes(value){
+ const padded=value+'='.repeat((4-value.length%4)%4);
+ const raw=atob(padded.replace(/-/g,'+').replace(/_/g,'/'));
+ return Uint8Array.from(raw,c=>c.charCodeAt(0));
+}
+async function enableAMNotifications(){
+ const status=document.querySelector('#pushStatus');
+ const button=document.querySelector('#enablePush');
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+  status.textContent='Эти уведомления не поддерживаются этим браузером.';return;
+ }
+ button.disabled=true;status.textContent='Подключаем уведомления…';
+ try{
+  const permission=await Notification.requestPermission();
+  if(permission!=='granted')throw new Error('Разрешение на уведомления не выдано. Разрешите их в настройках браузера.');
+  const registration=await navigator.serviceWorker.register('./sw.js',{scope:'./'});
+  await navigator.serviceWorker.ready;
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:amBase64ToBytes(AM_PUSH_PUBLIC_KEY)});
+  const {error}=await sb.functions.invoke('am-push',{body:{action:'subscribe',subscription:subscription.toJSON()}});
+  if(error)throw error;
+  status.textContent='Уведомления включены на этом устройстве 💗';
+  button.textContent='Уведомления включены';
+ }catch(error){
+  status.textContent='Не удалось включить: '+(error.message||'ошибка');
+  button.disabled=false;
+ }
+}
+document.querySelector('#enablePush')?.addEventListener('click',enableAMNotifications);
+async function sendAMPush(message){
+ try{
+  const {error}=await sb.functions.invoke('am-push',{body:{action:'send',message}});
+  if(error)console.warn('A&M push:',error.message);
+ }catch(error){console.warn('A&M push:',error)}
+}
 
 </script>
 </body></html>
