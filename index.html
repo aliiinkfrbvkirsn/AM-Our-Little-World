@@ -170,7 +170,7 @@ button:disabled{opacity:.58;cursor:wait;filter:saturate(.7)}
 <section id="settings" class="view">
  <button class="back" data-go="home">← На главную</button><div class="section-head"><h2>⚙️ Настройки</h2></div>
  <div class="panel"><h3>Дата знакомства</h3><label class="hint" for="startDate">Выберите дату, с которой считать дни</label><input id="startDate" type="date" class="field" style="margin-top:8px"><button id="saveStart" class="btn" style="margin-top:10px">Сохранить</button></div>
- <div class="panel"><h3>Данные приложения</h3><p class="hint">Экспортируй резервную копию, чтобы не потерять записи при очистке браузера.</p><div class="row"><button id="exportData" class="btn secondary">Экспорт данных</button><button id="clearData" class="btn danger">Очистить данные</button></div></div>
+ <div class="panel"><h3>Данные приложения</h3><p class="hint">JSON-копия сохраняет записи и настройки. Фото и видео остаются отдельно в облачном альбоме.</p><div class="row"><button id="exportData" class="btn secondary">Экспорт данных</button><button id="clearData" class="btn danger">Очистить данные</button></div></div>
  <div class="panel"><h3>Важно о приватности</h3><p class="muted">Записи и настройки синхронизируются через аккаунты A&M. Фото и видео хранятся отдельно в закрытом облачном альбоме. Не передавайте пароль и коды приглашения другим людям.</p></div>
 </section>
 <div class="footer">Сделано для Мухаммада Али и Адеми · A&M ♡</div>
@@ -198,7 +198,7 @@ function showLogin(message=''){
 }
 async function activateSession(session){
   if(!session){
-    if(authInitialized){activeUserId=null;cloudReady=false;currentUser=null;showLogin();}
+    if(authInitialized){stopRealtimeSync();activeUserId=null;cloudReady=false;currentUser=null;showLogin();}
     return;
   }
   if(activeUserId===session.user.id&&!appRoot.hidden)return;
@@ -226,7 +226,7 @@ async function activateSession(session){
       const {error:seedError}=await sb.rpc('save_shared_state',{payload:seed});
       if(seedError)throw seedError;
     }
-    cloudReady=true;activeUserId=session.user.id;
+    cloudReady=true;activeUserId=session.user.id;startRealtimeSync();
     document.body.classList.add('authenticated');
     document.querySelector('#authName').disabled=false;
     authLoading.hidden=true;authGate.hidden=true;appRoot.hidden=false;
@@ -288,7 +288,49 @@ const KEY='am_our_world_v1';
 const defaults={startDate:'',messages:[],notes:[],dates:[],photos:[],stickers:[]};
 let data={...defaults};
 try{const stored=localStorage.getItem(KEY);if(stored){const parsed=JSON.parse(stored);if(parsed&&typeof parsed==='object')data={...defaults,...parsed}}}catch(error){console.warn('Не удалось прочитать локальные данные A&M:',error)}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(error){alert('Не удалось сохранить данные: возможно, в браузере закончилось место.')}renderAll();if(cloudReady&&currentUser){const payload={...data,photos:[]};sb.rpc('save_shared_state',{payload}).then(({error})=>{if(error)console.error('Cloud sync:',error.message)})}}
+let cloudWriteQueue=Promise.resolve(),lastLocalEditAt=0,remoteRefreshTimer=null,realtimeChannel=null,applyingRemote=false;
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(data))}
+ catch(error){alert('Не удалось сохранить данные: возможно, в браузере закончилось место.')}
+ renderCounter();renderChat();renderNotes();renderDates();renderNextEvent();
+ if(cloudReady&&currentUser&&!applyingRemote){
+  lastLocalEditAt=Date.now();
+  const payload={...data,photos:[]};
+  cloudWriteQueue=cloudWriteQueue.catch(()=>{}).then(async()=>{
+   const {error}=await sb.rpc('save_shared_state',{payload});
+   if(error)throw error;
+  });
+  cloudWriteQueue.catch(error=>console.error('Cloud sync:',error.message));
+ }
+}
+function stopRealtimeSync(){
+ if(remoteRefreshTimer){clearTimeout(remoteRefreshTimer);remoteRefreshTimer=null}
+ if(realtimeChannel){sb.removeChannel(realtimeChannel);realtimeChannel=null}
+}
+function startRealtimeSync(){
+ stopRealtimeSync();
+ if(!currentUser)return;
+ realtimeChannel=sb.channel('am-shared-state-'+currentUser.id)
+  .on('postgres_changes',{event:'*',schema:'public',table:'shared_items',filter:'item_type=eq.memory'},payload=>{
+   const row=payload.new||payload.old;
+   if(!row||row.title!=='app_state'||payload.eventType==='DELETE')return;
+   if(row.metadata?.updated_by===currentUser?.id)return;
+   if(Date.now()-lastLocalEditAt<1800)return;
+   if(remoteRefreshTimer)clearTimeout(remoteRefreshTimer);
+   remoteRefreshTimer=setTimeout(async()=>{
+    if(!cloudReady||!currentUser)return;
+    const {data:remote,error}=await sb.rpc('load_shared_state');
+    if(error){console.warn('Realtime refresh:',error.message);return}
+    if(Date.now()-lastLocalEditAt<1800)return;
+    applyingRemote=true;
+    data={...defaults,...(remote||{}),photos:[]};
+    try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
+    renderAll();
+    applyingRemote=false;
+   },250);
+  })
+  .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('A&M realtime status:',status)});
+}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function go(id){if(id==='personal')id='photos';document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));history.replaceState(null,'','#'+id);if(id==='chat')$('#chatInput').focus({preventScroll:true})}
 document.addEventListener('click',event=>{const button=event.target.closest('[data-go]');if(button){event.preventDefault();go(button.dataset.go)}});
@@ -330,39 +372,42 @@ function updateGallerySelectionUI(which){
 }
 function galleryToolbar(which,items){
  const root=$('#'+(which==='photos'?'photoBulkTools':'personalBulkTools'));if(!root)return;
- const selected=gallerySelections[which],mode=galleryModes[which];root.innerHTML='';
+ const selected=gallerySelections[which],mode=galleryModes[which],manageable=items.filter(x=>currentUser&&x.created_by===currentUser.id);root.innerHTML='';
  const make=(label,cls,fn,role)=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(cls)b.className=cls;if(role)b.dataset.role=role;b.onclick=fn;root.appendChild(b)};
  if(!mode){make('Выбрать','',()=>{galleryModes[which]=true;gallerySelections[which].clear();which==='photos'?renderPhotos():renderPersonal()});return}
- make('Выбрать всё','',()=>{items.forEach(x=>selected.add(String(x.id)));updateGallerySelectionUI(which)});
+ make('Выбрать всё','',()=>{manageable.forEach(x=>selected.add(String(x.id)));updateGallerySelectionUI(which)});
  make('Снять выбор','',()=>{selected.clear();updateGallerySelectionUI(which)});
- make('Удалить выбранное ('+selected.size+')','danger',()=>deleteGalleryItems(which,items), 'bulk-delete');
+ make('Удалить выбранное ('+selected.size+')','danger',()=>deleteGalleryItems(which,manageable), 'bulk-delete');
  make('Отмена','',()=>{galleryModes[which]=false;selected.clear();which==='photos'?renderPhotos():renderPersonal()});
 }
 function appendGalleryCard(grid,item,url,which,kind,categoryText=''){
+ const canManage=!!currentUser&&item.created_by===currentUser.id;
  const card=document.createElement('div');card.dataset.itemId=String(item.id);card.className='media-card'+(galleryModes[which]?' select-mode':'')+(gallerySelections[which].has(String(item.id))?' is-selected':'');
  if(kind==='video'){const v=document.createElement('video');v.controls=!galleryModes[which];v.playsInline=true;v.preload='metadata';v.src=url;card.appendChild(v)}
  else{const img=document.createElement('img');img.alt='Фото';img.src=url;card.appendChild(img)}
  if(categoryText){const category=document.createElement('div');category.className='hint';category.style.padding='7px 9px';category.textContent=categoryText;card.appendChild(category)}
- if(galleryModes[which]){
-  const check=document.createElement('input');check.type='checkbox';check.className='media-select';check.checked=gallerySelections[which].has(item.id);check.setAttribute('aria-label','Выбрать файл');
+ if(galleryModes[which]&&canManage){
+  const check=document.createElement('input');check.type='checkbox';check.className='media-select';check.checked=gallerySelections[which].has(String(item.id));check.setAttribute('aria-label','Выбрать файл');
   check.onchange=()=>{if(check.checked)gallerySelections[which].add(String(item.id));else gallerySelections[which].delete(String(item.id));card.classList.toggle('is-selected',check.checked);updateGallerySelectionUI(which)};
   check.addEventListener('click',e=>e.stopPropagation());
   card.onclick=e=>{if(e.target!==check){check.checked=!check.checked;check.dispatchEvent(new Event('change'))}};
   card.appendChild(check);
- }else{
+ }else if(!galleryModes[which]&&canManage){
   const del=document.createElement('button');del.className='media-delete';del.textContent='Удалить';del.onclick=async()=>{if(!confirm('Удалить этот файл?'))return;await deleteGalleryItems(which,[item],true)};card.appendChild(del);
+ }else if(!canManage){
+  const note=document.createElement('div');note.className='hint';note.style.padding='7px 9px';note.textContent='Добавлено другим участником';card.appendChild(note);
  }
  grid.appendChild(card);
 }
 async function deleteGalleryItems(which,visibleItems,single=false){
  const selected=gallerySelections[which];
- const items=single?visibleItems:visibleItems.filter(x=>selected.has(x.id));
+ const items=(single?visibleItems:visibleItems.filter(x=>selected.has(String(x.id)))).filter(x=>currentUser&&x.created_by===currentUser.id);
  if(!items.length){alert('Сначала выбери файлы для удаления.');return}
  if(!confirm('Удалить выбранные файлы ('+items.length+')? Это действие нельзя отменить.'))return;
  const paths=items.map(x=>x.storage_path).filter(Boolean),ids=items.map(x=>x.id);
  try{
-  if(paths.length){const {error}=await sb.storage.from('couple-media').remove(paths);if(error)throw error}
   const {error}=await sb.from('shared_items').delete().in('id',ids);if(error)throw error;
+  if(paths.length){const {error:storageError}=await sb.storage.from('couple-media').remove(paths);if(storageError)console.warn('Удалена запись, но не удалось очистить файл из Storage:',storageError.message)}
   ids.forEach(id=>selected.delete(id));
   if(!selected.size)galleryModes[which]=false;
   which==='photos'?await renderPhotos():await renderPersonal();
@@ -462,8 +507,17 @@ const qs=['Кто чаще первым предлагает посмотрет�
 function showQ(){$('#question').textContent=qs[qi];$('#gameResult').textContent='';$('#answers').innerHTML=['Мухаммад Али','Адеми','Оба','Зависит от ситуации'].map(a=>`<button class="btn secondary" data-answer="${a}">${a}</button>`).join('');document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{$('#gameResult').textContent='Ваш ответ: '+b.dataset.answer+' — обсудите, совпали ли ваши мнения 😊';document.querySelectorAll('[data-answer]').forEach(x=>x.disabled=true)})}
 $('#nextQuestion').onclick=()=>{qi=(qi+1)%qs.length;showQ()};
 */
-$('#exportData').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='am-our-world-backup.json';a.click();URL.revokeObjectURL(url)};
-$('#clearData').onclick=()=>{if(confirm('Точно очистить все локальные данные приложения? Сначала сделай экспорт.')){data={...defaults};save()}};
+$('#exportData').onclick=()=>{
+ const backup={app:'A&M — Our Little World',version:1,exportedAt:new Date().toISOString(),note:'Резервная копия записей и настроек. Фото и видео из облачного альбома в JSON не входят.',data};
+ const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='am-our-world-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+$('#clearData').textContent='Сбросить кэш';
+$('#clearData').onclick=()=>{
+ if(confirm('Сбросить только локальный кэш этого браузера? Общие облачные записи и фото не будут удалены. После обновления данные снова загрузятся из облака.')){
+  localStorage.removeItem(KEY);location.reload();
+ }
+};
 const sayings=['Самые ценные моменты часто состоят из простых вещей.','Не забывайте замечать маленькие поводы для радости.','Одно доброе сообщение может сделать чей-то день лучше.','Пусть здесь копятся хорошие воспоминания.'];$('#daily').textContent=sayings[new Date().getDate()%sayings.length];
 /* Интерфейс и облачные данные инициализируются только после восстановления/входа в сессию. */if(location.hash&&document.querySelector(location.hash+'.view'))go(location.hash.slice(1));
 </script>
