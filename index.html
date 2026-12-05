@@ -252,6 +252,32 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:poi
 #authGate{max-width:480px;margin:8vh auto 24px;padding:22px 18px;background:linear-gradient(145deg,#211e31,#191726);border:1px solid #59415f;border-radius:24px}
 #authGate h1{font-size:27px;margin:4px 0 8px}#authGate .auth-mark{text-align:center;font-size:42px}#authGate .auth-fields{display:grid;gap:11px;margin-top:18px}#authGate .auth-fields label{font-size:12px;color:var(--muted)}#authGate .auth-fields input,#authGate .auth-fields select{display:block;width:100%;margin-top:5px;background:#12111d;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px}#authStatus{min-height:40px;margin-top:12px;color:#f4a6c5;font-size:13px;white-space:pre-wrap}#authGate .auth-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#authGate .auth-actions button{flex:1}
 .app[hidden],#authGate[hidden]{display:none!important}
+
+/* A&M heart parallax — shared background for every view */
+.parallax-hearts{
+ position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+ contain:layout paint;perspective:700px;isolation:isolate;
+}
+.parallax-hearts .float-heart{
+ position:absolute;left:var(--left);top:var(--top);display:block;
+ color:var(--heart-color);font-size:var(--heart-size);line-height:1;
+ opacity:var(--heart-opacity);filter:drop-shadow(0 0 9px var(--heart-glow));
+ translate:var(--move-x,0px) var(--move-y,0px);
+ transform:rotate(var(--tilt));will-change:translate;
+ animation:heart-bob var(--duration) ease-in-out var(--delay) infinite alternate;
+}
+@keyframes heart-bob{
+ from{margin-top:0;rotate:-5deg}
+ to{margin-top:-17px;rotate:7deg}
+}
+.app,#authGate,#authLoading{position:relative;z-index:1}
+@media(max-width:600px){
+ .parallax-hearts .float-heart{filter:drop-shadow(0 0 6px var(--heart-glow))}
+}
+@media(prefers-reduced-motion:reduce){
+ .parallax-hearts .float-heart{animation:none!important;will-change:auto}
+}
+
 </style>
 </head>
 <body>
@@ -690,5 +716,53 @@ $('#clearData').onclick=()=>{
 };
 const sayings=['Самые ценные моменты часто состоят из простых вещей.','Не забывайте замечать маленькие поводы для радости.','Одно доброе сообщение может сделать чей-то день лучше.','Пусть здесь копятся хорошие воспоминания.'];$('#daily').textContent=sayings[new Date().getDate()%sayings.length];
 /* Интерфейс и облачные данные инициализируются только после восстановления/входа в сессию. */if(location.hash&&document.querySelector(location.hash+'.view'))go(location.hash.slice(1));
+
+/* Lightweight pointer + scroll parallax. The heart layer stays behind all views. */
+(function initHeartParallax(){
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const layer=document.createElement('div');
+ layer.className='parallax-hearts';layer.setAttribute('aria-hidden','true');
+ const palette=[
+  ['#ff9fc8','#ff80b8'],['#b9a7ff','#a995ff'],['#ffd0e3','#ff9fc8'],
+  ['#d8c7ff','#ad9aff'],['#ffb7d4','#ff83b7']
+ ];
+ const specs=[
+  [7,17,18,.20,-12],[18,43,12,.14,15],[31,10,15,.18,-8],[44,72,11,.13,10],
+  [58,23,20,.17,18],[70,56,13,.14,-14],[84,15,17,.18,8],[94,72,12,.13,-9],
+  [12,84,14,.12,13],[27,63,10,.11,-18],[52,91,15,.13,7],[77,87,19,.15,-12],
+  [90,39,10,.12,16],[38,32,9,.10,-6],[64,7,11,.12,11],[4,57,9,.10,-13]
+ ];
+ const hearts=[];
+ specs.forEach((s,i)=>{
+  const el=document.createElement('span');const p=palette[i%palette.length];
+  el.className='float-heart';el.textContent=i%4===0?'♡':'♥';
+  el.style.setProperty('--left',s[0]+'%');el.style.setProperty('--top',s[1]+'%');
+  el.style.setProperty('--heart-size',s[2]+'px');el.style.setProperty('--heart-opacity',s[3]);
+  el.style.setProperty('--heart-color',p[0]);el.style.setProperty('--heart-glow',p[1]);
+  el.style.setProperty('--tilt',s[4]+'deg');el.style.setProperty('--depth',(0.25+(i%5)*0.16).toFixed(2));
+  el.style.setProperty('--duration',(5.5+(i%6)*1.15)+'s');
+  el.style.setProperty('--delay',(-i*.63)+'s');
+  layer.appendChild(el);hearts.push(el);
+ });
+ document.body.prepend(layer);
+ if(reduced)return;
+ let px=0,py=0,scrollY=window.scrollY||0,raf=0;
+ function paint(){
+  raf=0;
+  const cx=px-innerWidth/2,cy=py-innerHeight/2;
+  hearts.forEach(el=>{
+   const depth=Number(el.style.getPropertyValue('--depth'))||.4;
+   el.style.setProperty('--move-x',(cx*depth*.018).toFixed(1)+'px');
+   el.style.setProperty('--move-y',((cy*depth*.018)-(scrollY*depth*.035)).toFixed(1)+'px');
+  });
+ }
+ function schedule(){if(!raf)raf=requestAnimationFrame(paint)}
+ function pointer(e){px=e.clientX;py=e.clientY;schedule()}
+ window.addEventListener('pointermove',pointer,{passive:true});
+ window.addEventListener('scroll',()=>{scrollY=window.scrollY||0;schedule()},{passive:true});
+ window.addEventListener('resize',()=>{px=innerWidth/2;py=innerHeight/2;schedule()},{passive:true});
+ px=innerWidth/2;py=innerHeight/2;schedule();
+})();
+
 </script>
 </body></html>
