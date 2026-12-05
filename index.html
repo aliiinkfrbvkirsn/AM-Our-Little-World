@@ -23,7 +23,8 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{max-width:900px;ma
 </head>
 <body>
 
-<section id="authGate" aria-label="Вход в A&M">
+<div id="authLoading" role="status" style="max-width:480px;margin:18vh auto;text-align:center;color:#d9cfff;padding:24px">Проверяем сохранённый вход… ♡</div>
+<section id="authGate" aria-label="Вход в A&M" hidden>
   <div class="auth-mark">♡</div>
   <h1>A&M — наше маленькое пространство</h1>
   <p class="muted">Войдите или создайте аккаунт, чтобы пользоваться общим пространством.</p>
@@ -126,40 +127,67 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{max-width:900px;ma
 
 const SUPABASE_URL='https://cmvgpquxnmtumigdbqof.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_8Z8C2oaKgaDfRnYbLvS7Ww_OGxkP-8I';
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let authMode='signup', currentUser=null, currentDisplayName='', cloudReady=false;
 const authGate=document.querySelector('#authGate'), appRoot=document.querySelector('main.app');
 const authStatus=document.querySelector('#authStatus'), inviteLabel=document.querySelector('#inviteLabel');
 function authMessage(message){authStatus.textContent=message}
 function setAuthMode(mode){authMode=mode;document.querySelector('#authSubmit').textContent=mode==='signup'?'Создать аккаунт':'Войти';inviteLabel.hidden=mode!=='signup';document.querySelector('#authPassword').autocomplete=mode==='signup'?'new-password':'current-password';authMessage('')}
 document.querySelector('#authMode').addEventListener('click',()=>{setAuthMode(authMode==='signup'?'login':'signup');document.querySelector('#authMode').textContent=authMode==='signup'?'Уже есть аккаунт? Войти':'Нет аккаунта? Создать'});
+let activationPromise=null, activeUserId=null, authInitialized=false;
+const authLoading=document.querySelector('#authLoading');
+function showLogin(message=''){
+  authLoading.hidden=true;authGate.hidden=false;appRoot.hidden=true;
+  if(message)authMessage(message);
+}
 async function activateSession(session){
- if(!session){currentUser=null;authGate.hidden=false;appRoot.hidden=true;return}
- currentUser=session.user;
- const {data:member,error}=await sb.from('couple_members').select('display_name').eq('user_id',session.user.id).maybeSingle();
- if(error){authMessage('Не удалось проверить профиль: '+error.message);return}
- if(!member){
-   authGate.hidden=false;appRoot.hidden=true;setAuthMode('claim');
-   document.querySelector('#authSubmit').textContent='Подтвердить приглашение';
-   inviteLabel.hidden=false;
-   document.querySelector('#authName').disabled=true;
-   authMessage('Аккаунт создан. Введите персональный код приглашения, чтобы закрепить ваш профиль.');
-   return;
- }
- currentDisplayName=member.display_name;
- const cloudResult=await sb.rpc('load_shared_state');
- if(cloudResult.error){authMessage('Не удалось загрузить общие данные: '+cloudResult.error.message);return}
- const cloudState=cloudResult.data||{};
- if(Object.keys(cloudState).length){data={...defaults,...data,...cloudState};data.photos=[];try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
- else{const seed={...data,photos:[]};const {error:seedError}=await sb.rpc('save_shared_state',{payload:seed});if(seedError){authMessage('Не удалось создать общее хранилище: '+seedError.message);return}}
- cloudReady=true;
- document.querySelector('#authName').disabled=false;
- authGate.hidden=true;appRoot.hidden=false;
- const nameEl=document.querySelector('.hero h1');
- if(nameEl)nameEl.innerHTML=(currentDisplayName==='Мухаммад Али'?'Мухаммад Али':'Адеми')+' <span>♡</span><br>'+(currentDisplayName==='Мухаммад Али'?'Адеми':'Мухаммад Али');
- document.querySelector('.avatar').textContent=currentDisplayName==='Мухаммад Али'?'МА':'А';
- document.querySelector('.brand').insertAdjacentHTML('beforeend',' <button id="amSignOut" type="button" class="btn secondary" style="padding:5px 9px;margin-left:8px;font-size:11px">Выйти</button>');
- document.querySelector('#amSignOut').onclick=async()=>{await sb.auth.signOut();location.reload()};
+  if(!session){
+    if(authInitialized){activeUserId=null;cloudReady=false;currentUser=null;showLogin();}
+    return;
+  }
+  if(activeUserId===session.user.id&&!appRoot.hidden)return;
+  if(activationPromise)return activationPromise;
+  activationPromise=(async()=>{
+    authLoading.hidden=false;authGate.hidden=true;appRoot.hidden=true;
+    currentUser=session.user;
+    const {data:member,error}=await sb.from('couple_members').select('display_name').eq('user_id',session.user.id).maybeSingle();
+    if(error)throw error;
+    if(!member){
+      authLoading.hidden=true;authGate.hidden=false;appRoot.hidden=true;
+      setAuthMode('claim');
+      document.querySelector('#authSubmit').textContent='Подтвердить приглашение';
+      inviteLabel.hidden=false;document.querySelector('#authName').disabled=true;
+      authMessage('Аккаунт создан. Введите персональный код приглашения, чтобы закрепить ваш профиль.');
+      return;
+    }
+    currentDisplayName=member.display_name;
+    const cloudResult=await sb.rpc('load_shared_state');
+    if(cloudResult.error)throw cloudResult.error;
+    const cloudState=cloudResult.data||{};
+    if(Object.keys(cloudState).length){data={...defaults,...data,...cloudState};data.photos=[];try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+    else{
+      const seed={...data,photos:[]};
+      const {error:seedError}=await sb.rpc('save_shared_state',{payload:seed});
+      if(seedError)throw seedError;
+    }
+    cloudReady=true;activeUserId=session.user.id;
+    document.querySelector('#authName').disabled=false;
+    authLoading.hidden=true;authGate.hidden=true;appRoot.hidden=false;
+    const nameEl=document.querySelector('.hero h1');
+    if(nameEl)nameEl.innerHTML=(currentDisplayName==='Мухаммад Али'?'Мухаммад Али':'Адеми')+' <span>♡</span><br>'+(currentDisplayName==='Мухаммад Али'?'Адеми':'Мухаммад Али');
+    document.querySelector('.avatar').textContent=currentDisplayName==='Мухаммад Али'?'МА':'А';
+    let signOut=document.querySelector('#amSignOut');
+    if(!signOut){
+      document.querySelector('.brand').insertAdjacentHTML('beforeend',' <button id="amSignOut" type="button" class="btn secondary" style="padding:5px 9px;margin-left:8px;font-size:11px">Выйти</button>');
+      signOut=document.querySelector('#amSignOut');
+      signOut.onclick=async()=>{await sb.auth.signOut();location.reload()};
+    }
+    renderAll();
+  })().catch(err=>{
+    cloudReady=false;authLoading.hidden=true;authGate.hidden=false;appRoot.hidden=true;
+    authMessage('Не удалось восстановить вход: '+(err.message||'ошибка соединения')+'. Проверьте интернет и обновите страницу — повторно регистрироваться не нужно.');
+  }).finally(()=>{activationPromise=null});
+  return activationPromise;
 }
 document.querySelector('#authForm').addEventListener('submit',async e=>{
  e.preventDefault();const email=document.querySelector('#authEmail').value.trim(),password=document.querySelector('#authPassword').value,invite=document.querySelector('#authInvite').value.trim(),name=document.querySelector('#authName').value;
@@ -183,8 +211,21 @@ document.querySelector('#authForm').addEventListener('submit',async e=>{
   }
  }catch(err){authMessage(err.message||'Не удалось выполнить действие.')}finally{submit.disabled=false}
 });
-sb.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>activateSession(session),0)});
-sb.auth.getSession().then(({data})=>activateSession(data.session));
+// INITIAL_SESSION is the single source of truth on page startup. Do not show
+// the registration form until Supabase has restored the persisted browser session.
+sb.auth.onAuthStateChange((event,session)=>{
+  if(event==='INITIAL_SESSION'){
+    authInitialized=true;
+    if(session)activateSession(session);
+    else showLogin();
+    return;
+  }
+  if(event==='SIGNED_OUT'){
+    authInitialized=true;activeUserId=null;cloudReady=false;currentUser=null;showLogin();
+    return;
+  }
+  if(session)activateSession(session);
+});
 const $=s=>document.querySelector(s);
 const KEY='am_our_world_v1';
 const defaults={startDate:'',messages:[],notes:[],dates:[],photos:[],stickers:[]};
