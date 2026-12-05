@@ -216,7 +216,7 @@ document.querySelector('#authForm').addEventListener('submit',async e=>{
 sb.auth.onAuthStateChange((event,session)=>{
   if(event==='INITIAL_SESSION'){
     authInitialized=true;
-    if(session)activateSession(session);
+    if(session)setTimeout(()=>activateSession(session),0);
     else showLogin();
     return;
   }
@@ -224,7 +224,7 @@ sb.auth.onAuthStateChange((event,session)=>{
     authInitialized=true;activeUserId=null;cloudReady=false;currentUser=null;showLogin();
     return;
   }
-  if(session)activateSession(session);
+  if(session)setTimeout(()=>activateSession(session),0);
 });
 const $=s=>document.querySelector(s);
 const KEY='am_our_world_v1';
