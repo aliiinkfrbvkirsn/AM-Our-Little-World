@@ -63,6 +63,7 @@ button:disabled{opacity:.58;cursor:wait;filter:saturate(.7)}
 @media(max-width:380px){.app{padding-left:12px;padding-right:12px}.panel{padding:15px}.nav button{font-size:11px}.gallery-tools button{min-width:calc(50% - 8px)}}
 .gallery-filters{display:grid;grid-template-columns:1fr minmax(130px,.55fr);gap:8px;margin:10px 0}.gallery-filters .field{min-width:0}.next-event-panel{position:relative;overflow:hidden;background:linear-gradient(120deg,#30213e,#211d36);border-color:#745276}.next-event-kicker{font-size:10px;letter-spacing:.16em;font-weight:800;color:#f4a6c5;margin-bottom:8px}.next-event-title{font-size:19px;font-weight:800}.next-event-meta{color:var(--muted);font-size:12px;margin-top:5px}.next-event-days{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:7px 11px;border-radius:999px;background:#ff83b71c;color:#ffc0da;font-weight:750;font-size:12px}.next-event-empty{color:var(--muted);font-size:13px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.nav{display:none}body.authenticated .nav{display:flex}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -191,6 +192,7 @@ document.querySelector('#authMode').addEventListener('click',()=>{setAuthMode(au
 let activationPromise=null, activeUserId=null, authInitialized=false;
 const authLoading=document.querySelector('#authLoading');
 function showLogin(message=''){
+  document.body.classList.remove('authenticated');
   authLoading.hidden=true;authGate.hidden=false;appRoot.hidden=true;
   if(message)authMessage(message);
 }
@@ -225,6 +227,7 @@ async function activateSession(session){
       if(seedError)throw seedError;
     }
     cloudReady=true;activeUserId=session.user.id;
+    document.body.classList.add('authenticated');
     document.querySelector('#authName').disabled=false;
     authLoading.hidden=true;authGate.hidden=true;appRoot.hidden=false;
     const nameEl=document.querySelector('.hero h1');
@@ -462,6 +465,6 @@ $('#nextQuestion').onclick=()=>{qi=(qi+1)%qs.length;showQ()};
 $('#exportData').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='am-our-world-backup.json';a.click();URL.revokeObjectURL(url)};
 $('#clearData').onclick=()=>{if(confirm('Точно очистить все локальные данные приложения? Сначала сделай экспорт.')){data={...defaults};save()}};
 const sayings=['Самые ценные моменты часто состоят из простых вещей.','Не забывайте замечать маленькие поводы для радости.','Одно доброе сообщение может сделать чей-то день лучше.','Пусть здесь копятся хорошие воспоминания.'];$('#daily').textContent=sayings[new Date().getDate()%sayings.length];
-renderAll();/* showQ(); — игра временно отключена */if(location.hash&&document.querySelector(location.hash+'.view'))go(location.hash.slice(1));
+/* Интерфейс и облачные данные инициализируются только после восстановления/входа в сессию. */if(location.hash&&document.querySelector(location.hash+'.view'))go(location.hash.slice(1));
 </script>
 </body></html>
