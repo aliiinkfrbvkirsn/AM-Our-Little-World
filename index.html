@@ -185,7 +185,7 @@ document.querySelector('#authForm').addEventListener('submit',async e=>{
 });
 sb.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>activateSession(session),0)});
 sb.auth.getSession().then(({data})=>activateSession(data.session));
-\nconst $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s);
 const KEY='am_our_world_v1';
 const defaults={startDate:'',messages:[],notes:[],dates:[],photos:[],stickers:[]};
 let data={...defaults};
