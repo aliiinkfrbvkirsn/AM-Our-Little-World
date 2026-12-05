@@ -61,7 +61,7 @@ button:disabled{opacity:.58;cursor:wait;filter:saturate(.7)}
 #authGate .auth-fields input,#authGate .auth-fields select{min-height:48px}
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.media-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.top{margin:-28px -16px 24px;padding:15px 18px}}
 @media(max-width:380px){.app{padding-left:12px;padding-right:12px}.panel{padding:15px}.nav button{font-size:11px}.gallery-tools button{min-width:calc(50% - 8px)}}
-.next-event-panel{position:relative;overflow:hidden;background:linear-gradient(120deg,#30213e,#211d36);border-color:#745276}.next-event-kicker{font-size:10px;letter-spacing:.16em;font-weight:800;color:#f4a6c5;margin-bottom:8px}.next-event-title{font-size:19px;font-weight:800}.next-event-meta{color:var(--muted);font-size:12px;margin-top:5px}.next-event-days{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:7px 11px;border-radius:999px;background:#ff83b71c;color:#ffc0da;font-weight:750;font-size:12px}.next-event-empty{color:var(--muted);font-size:13px}
+.gallery-filters{display:grid;grid-template-columns:1fr minmax(130px,.55fr);gap:8px;margin:10px 0}.gallery-filters .field{min-width:0}.next-event-panel{position:relative;overflow:hidden;background:linear-gradient(120deg,#30213e,#211d36);border-color:#745276}.next-event-kicker{font-size:10px;letter-spacing:.16em;font-weight:800;color:#f4a6c5;margin-bottom:8px}.next-event-title{font-size:19px;font-weight:800}.next-event-meta{color:var(--muted);font-size:12px;margin-top:5px}.next-event-days{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:7px 11px;border-radius:999px;background:#ff83b71c;color:#ffc0da;font-weight:750;font-size:12px}.next-event-empty{color:var(--muted);font-size:13px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -147,7 +147,7 @@ button:disabled{opacity:.58;cursor:wait;filter:saturate(.7)}
   <button id="uploadVideosBtn" class="btn" type="button" style="width:100%;margin-top:10px">Загрузить видео</button>
   <p class="hint">Фото и видео загружаются в закрытое облачное хранилище и доступны обоим участникам пары.</p>
  </div>
- <div class="panel"><h3>Ваши фото и видео</h3><div id="photoBulkTools" class="gallery-tools"></div><div id="photoGrid" class="media-grid"></div></div>
+ <div class="panel"><h3>Ваши фото и видео</h3><div class="gallery-filters"><input id="photoSearch" class="field" type="search" placeholder="Поиск по названию файла…"><select id="photoTypeFilter" class="field" aria-label="Тип файлов"><option value="all">Фото и видео</option><option value="photo">Только фото</option><option value="video">Только видео</option></select></div><div id="photoBulkTools" class="gallery-tools"></div><div id="photoGrid" class="media-grid"></div><div id="photoResultsCount" class="hint"></div></div>
 </section>
 
 <!-- Личный альбом временно убран из интерфейса и оставлен в архиве. Данные в Supabase не удаляются. -->
@@ -368,12 +368,15 @@ async function deleteGalleryItems(which,visibleItems,single=false){
 async function renderPhotos(){
  const grid=$('#photoGrid');if(!grid)return;grid.innerHTML='';
  try{
-  const rows=await cloudMediaRows(['photo','video']);galleryToolbar('photos',rows);
-  if(!rows.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1">Ваши общие фото и видео появятся здесь 📷🎬</div>';return}
-  for(const item of rows){
-   const {data:link,error}=await sb.storage.from('couple-media').createSignedUrl(item.storage_path,3600);if(error)continue;
-   appendGalleryCard(grid,item,link.signedUrl,'photos',item.item_type);
-  }
+  const rows=await cloudMediaRows(['photo','video']);
+  const term=($('#photoSearch')?.value||'').trim().toLocaleLowerCase();
+  const type=$('#photoTypeFilter')?.value||'all';
+  const visible=rows.filter(x=>(type==='all'||x.item_type===type)&&(!term||String(x.title||'').toLocaleLowerCase().includes(term)));
+  galleryToolbar('photos',visible);
+  const count=$('#photoResultsCount');if(count)count.textContent='Показано: '+visible.length+' из '+rows.length;
+  if(!visible.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1">'+(rows.length?'По вашему запросу ничего не найдено.':'Ваши общие фото и видео появятся здесь 📷🎬')+'</div>';return}
+  const urls=await Promise.all(visible.map(async item=>{const {data,error}=await sb.storage.from('couple-media').createSignedUrl(item.storage_path,3600);return error?null:{item,url:data.signedUrl}}));
+  urls.filter(Boolean).forEach(x=>appendGalleryCard(grid,x.item,x.url,'photos',x.item.item_type));
  }catch(err){grid.innerHTML='<div class="empty" style="grid-column:1/-1">Не удалось загрузить облачный альбом: '+esc(err.message)+'</div>'}
 }
 async function renderPersonal(){
@@ -447,6 +450,7 @@ async function uploadWithButton(inputId,kind,buttonId,isPersonal=false){
  }finally{button.disabled=false;button.textContent=oldText}
 }
 async function handleMediaUpload(e,kind){const files=[...e.target.files];for(const file of files){if(kind==='image'&&!file.type.startsWith('image/'))continue;if(kind==='video'&&!file.type.startsWith('video/'))continue;if(file.size>50*1024*1024){alert('Файл '+file.name+' больше 50 МБ. Выбери файл поменьше.');continue}try{await uploadCloudMedia(file,kind)}catch(err){alert('Не удалось загрузить '+file.name+': '+err.message);break}}e.target.value='';renderPhotos()}
+$('#photoSearch')?.addEventListener('input',()=>renderPhotos());$('#photoTypeFilter')?.addEventListener('change',()=>renderPhotos());
 $('#uploadPhotosBtn').addEventListener('click',()=>uploadWithButton('photoInput','image','uploadPhotosBtn'));
 $('#uploadVideosBtn').addEventListener('click',()=>uploadWithButton('videoInput','video','uploadVideosBtn'))
 $('#saveStart').onclick=()=>{data.startDate=$('#startDate').value;save()};
