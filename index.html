@@ -14,6 +14,12 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{max-width:900px;ma
 .section-head{display:flex;justify-content:space-between;align-items:center;margin:26px 2px 13px}.section-head h2{font-size:18px;margin:0}.hint{color:var(--muted);font-size:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile,.panel{background:linear-gradient(145deg,#211e31,#191726);border:1px solid var(--line);border-radius:20px;padding:17px;min-width:0}.tile{min-height:112px;text-align:left;color:var(--text);transition:transform .2s,border-color .2s}.tile:active{transform:scale(.98)}.tile:hover{border-color:#80618b}.tile .ico{font-size:24px}.tile b{display:block;margin-top:10px;font-size:14px}.tile small{color:var(--muted)}.panel{margin-top:14px}.panel h3{margin:0 0 12px;font-size:16px}.row{display:flex;gap:9px;align-items:center}.row>*{min-width:0}.field{width:100%;background:#12111d;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px;outline:none}.field:focus{border-color:var(--violet)}textarea.field{resize:vertical;min-height:82px}.btn{border:0;border-radius:12px;padding:11px 15px;background:linear-gradient(120deg,#f477a7,#a58cf5);color:#211525;font-weight:750}.btn.secondary{background:#302b43;color:var(--text);border:1px solid var(--line)}.btn.danger{background:#542b42;color:#ffdce9}.muted{color:var(--muted)}.list{display:grid;gap:9px}.item{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;background:#12111d;border:1px solid #302b40;border-radius:13px;padding:12px}.item p{margin:4px 0 0;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}.item small{color:var(--muted)}.empty{color:var(--muted);text-align:center;padding:22px 8px}.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.photo-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}.media-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.media-card{position:relative;overflow:hidden;border:1px solid var(--line);background:#12111d;border-radius:15px;padding:7px}.media-card img,.media-card video{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#080710}.media-card video{aspect-ratio:4/5}.media-delete{position:absolute;top:10px;right:10px;border:1px solid #ffffff35;border-radius:10px;padding:6px 10px;background:#211522eF;color:#fff;font-size:12px;font-weight:700}.sticker-image{width:64px;height:64px;object-fit:contain;border-radius:10px}.sticker-delete{position:absolute;right:-6px;top:-6px;border:0;border-radius:50%;width:23px;height:23px;background:#633c5a;color:white}.sticker-picker{display:flex;flex-wrap:wrap;gap:8px}.sticker-btn{border:1px solid var(--line);background:#282339;border-radius:14px;padding:9px 12px;font-size:25px}.sticker-wall{display:flex;flex-wrap:wrap;gap:10px;min-height:50px}.sticker-item{position:relative;display:grid;place-items:center;min-width:60px;min-height:60px;padding:6px;border-radius:15px;background:#29243a;font-size:35px}.sticker-item button{position:absolute;right:-5px;top:-7px;border:0;border-radius:50%;width:22px;height:22px;background:#633c5a;color:white}.nav{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#141221eF;backdrop-filter:blur(18px);border-top:1px solid #ffffff16;display:flex;justify-content:center;gap:4px}.nav button{border:0;background:transparent;color:var(--muted);padding:8px 12px;border-radius:12px;font-size:12px}.nav button.active{background:#34273e;color:#ffb0ce}.view{display:none}.view.active{display:block;animation:rise .25s ease}@keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}.back{background:none;border:0;color:var(--pink);padding:0 0 14px}.message{max-width:85%;background:#30283f;border-radius:15px 15px 15px 4px;padding:10px 12px}.message.mine{margin-left:auto;background:#633c5a;border-radius:15px 15px 4px 15px}.message small{display:block;color:#d2c2d8;font-size:10px;margin-top:5px}.chatlog{display:grid;gap:9px;max-height:48vh;overflow:auto;padding:4px 0 12px}.pill{font-size:11px;color:#e9c5d9;background:#39273a;padding:5px 8px;border-radius:20px}.footer{text-align:center;color:#79738e;font-size:11px;margin:28px 0 0}
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{padding:34px}.app{padding-top:28px}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+#authGate{max-width:480px;margin:8vh auto 24px;padding:22px 18px;background:linear-gradient(145deg,#211e31,#191726);border:1px solid #59415f;border-radius:24px}
+#authGate h1{font-size:27px;margin:4px 0 8px}#authGate .auth-mark{text-align:center;font-size:42px}#authGate .auth-fields{display:grid;gap:11px;margin-top:18px}#authGate .auth-fields label{font-size:12px;color:var(--muted)}#authGate .auth-fields input,#authGate .auth-fields select{display:block;width:100%;margin-top:5px;background:#12111d;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px}#authStatus{min-height:40px;margin-top:12px;color:#f4a6c5;font-size:13px;white-space:pre-wrap}#authGate .auth-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#authGate .auth-actions button{flex:1}
+.app[hidden],#authGate[hidden]{display:none!important}
+</style>
 </head>
 <body>
 <main class="app">
@@ -92,7 +98,63 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{max-width:900px;ma
  <button class="active" data-go="home">⌂<br>Главная</button><button data-go="chat">♡<br>Чат</button><button data-go="notes">✉<br>Послания</button><button data-go="photos">▧<br>Фото</button><button data-go="settings">⚙<br>Ещё</button>
 </nav>
 <script>
-const $=s=>document.querySelector(s);
+
+const SUPABASE_URL='https://cmvgpquxnmumigdbqof.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_8Z8C2oaKgaDfRnYbLvS7Ww_OGxkP-8I';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let authMode='signup', currentUser=null, currentDisplayName='';
+const authGate=document.querySelector('#authGate'), appRoot=document.querySelector('main.app');
+const authStatus=document.querySelector('#authStatus'), inviteLabel=document.querySelector('#inviteLabel');
+function authMessage(message){authStatus.textContent=message}
+function setAuthMode(mode){authMode=mode;document.querySelector('#authSubmit').textContent=mode==='signup'?'Создать аккаунт':'Войти';inviteLabel.hidden=mode!=='signup';document.querySelector('#authPassword').autocomplete=mode==='signup'?'new-password':'current-password';authMessage('')}
+document.querySelector('#authMode').addEventListener('click',()=>{setAuthMode(authMode==='signup'?'login':'signup');document.querySelector('#authMode').textContent=authMode==='signup'?'Уже есть аккаунт? Войти':'Нет аккаунта? Создать'});
+async function activateSession(session){
+ if(!session){currentUser=null;authGate.hidden=false;appRoot.hidden=true;return}
+ currentUser=session.user;
+ const {data:member,error}=await sb.from('couple_members').select('display_name').eq('user_id',session.user.id).maybeSingle();
+ if(error){authMessage('Не удалось проверить профиль: '+error.message);return}
+ if(!member){
+   authGate.hidden=false;appRoot.hidden=true;setAuthMode('claim');
+   document.querySelector('#authSubmit').textContent='Подтвердить приглашение';
+   inviteLabel.hidden=false;
+   document.querySelector('#authName').disabled=true;
+   authMessage('Аккаунт создан. Введите персональный код приглашения, чтобы закрепить ваш профиль.');
+   return;
+ }
+ currentDisplayName=member.display_name;
+ document.querySelector('#authName').disabled=false;
+ authGate.hidden=true;appRoot.hidden=false;
+ const nameEl=document.querySelector('.hero h1');
+ if(nameEl)nameEl.innerHTML=(currentDisplayName==='Мухаммад Али'?'Мухаммад Али':'Адеми')+' <span>♡</span><br>'+(currentDisplayName==='Мухаммад Али'?'Адеми':'Мухаммад Али');
+ document.querySelector('.avatar').textContent=currentDisplayName==='Мухаммад Али'?'МА':'А';
+ document.querySelector('.brand').insertAdjacentHTML('beforeend',' <button id="amSignOut" type="button" class="btn secondary" style="padding:5px 9px;margin-left:8px;font-size:11px">Выйти</button>');
+ document.querySelector('#amSignOut').onclick=async()=>{await sb.auth.signOut();location.reload()};
+}
+document.querySelector('#authForm').addEventListener('submit',async e=>{
+ e.preventDefault();const email=document.querySelector('#authEmail').value.trim(),password=document.querySelector('#authPassword').value,invite=document.querySelector('#authInvite').value.trim(),name=document.querySelector('#authName').value;
+ const submit=document.querySelector('#authSubmit');submit.disabled=true;authMessage('Подождите…');
+ try{
+  if(authMode==='signup'){
+   if(!invite)throw new Error('Введите персональный код приглашения.');
+   const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+   if(error)throw error;
+   if(data.session){const {error:claimError}=await sb.rpc('claim_pair_invite',{invite_code:invite});if(claimError)throw claimError;await activateSession(data.session);return}
+   sessionStorage.setItem('am_pending_invite',invite);
+   authMessage('Аккаунт создан. Если Supabase попросит подтвердить почту, перейдите по письму, затем войдите с теми же данными. Код приглашения сохранён на этом устройстве.');
+  }else if(authMode==='login'){
+   const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;
+   const pending=sessionStorage.getItem('am_pending_invite');
+   if(pending){const {error:claimError}=await sb.rpc('claim_pair_invite',{invite_code:pending});if(claimError)throw claimError;sessionStorage.removeItem('am_pending_invite')}
+   await activateSession(data.session);
+  }else{
+   const {error}=await sb.rpc('claim_pair_invite',{invite_code:invite});if(error)throw error;
+   sessionStorage.removeItem('am_pending_invite');await activateSession((await sb.auth.getSession()).data.session);
+  }
+ }catch(err){authMessage(err.message||'Не удалось выполнить действие.')}finally{submit.disabled=false}
+});
+sb.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>activateSession(session),0)});
+sb.auth.getSession().then(({data})=>activateSession(data.session));
+\nconst $=s=>document.querySelector(s);
 const KEY='am_our_world_v1';
 const defaults={startDate:'',messages:[],notes:[],dates:[],photos:[],stickers:[]};
 let data={...defaults};
