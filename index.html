@@ -342,7 +342,43 @@ function renderAll(){renderCounter();renderChat();renderNotes();renderDates();re
 $('#chatForm').addEventListener('submit',e=>{e.preventDefault();let text=$('#chatInput').value.trim();if(!text)return;data.messages.push({text,author:currentDisplayName||'Мухаммад Али',time:Date.now()});$('#chatInput').value='';save()});
 $('#noteForm').addEventListener('submit',e=>{e.preventDefault();data.notes.push({id:crypto.randomUUID(),text:$('#noteText').value.trim(),author:$('#noteAuthor').value.trim()||currentDisplayName||'Мухаммад Али',time:Date.now()});$('#noteText').value='';save()});
 $('#dateForm').addEventListener('submit',e=>{e.preventDefault();data.dates.push({id:crypto.randomUUID(),name:$('#dateName').value.trim(),date:$('#dateValue').value});$('#dateName').value='';$('#dateValue').value='';save()});
-async function uploadWithButton(inputId,kind,buttonId,isPersonal=false){const input=$('#'+inputId),button=$('#'+buttonId);if(!input||!input.files||!input.files.length){alert('Сначала выбери файл.');return}button.disabled=true;const oldText=button.textContent;button.textContent='Загрузка…';try{if(isPersonal)await uploadPersonal({target:input},kind);else await handleMediaUpload({target:input},kind)}finally{button.disabled=false;button.textContent=oldText}}
+async function compressPhoto(file){
+ if(!file.type.startsWith('image/'))return file;
+ try{
+  const bitmap=await createImageBitmap(file);const maxSide=1920,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+  if(scale===1&&file.size<1200*1024){bitmap.close();return file}
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext('2d',{alpha:false});ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.82));if(!blob)return file;
+  return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg',lastModified:Date.now()});
+ }catch(err){return file}
+}
+async function uploadOneFile(file,kind,isPersonal){
+ if(file.size>50*1024*1024)throw new Error(file.name+' больше 50 МБ');
+ if(kind==='image'&&!file.type.startsWith('image/'))throw new Error(file.name+' — это не фото');
+ if(kind==='video'&&!file.type.startsWith('video/'))throw new Error(file.name+' — это не видео');
+ const uploadFile=kind==='image'?await compressPhoto(file):file;
+ const path=currentUser.id+'/'+crypto.randomUUID()+'-'+uploadFile.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+ const {error:up}=await sb.storage.from('couple-media').upload(path,uploadFile,{contentType:uploadFile.type,upsert:false});
+ if(up)throw up;
+ const row={created_by:currentUser.id,item_type:isPersonal?'memory':kind==='image'?'photo':'video',title:file.name,storage_path:path,metadata:isPersonal?{mime_type:uploadFile.type,size:uploadFile.size,private_album:true,media_kind:kind==='image'?'photo':'video',album_category:$('#personalAlbumSelect')?.value||'shared'}:{mime_type:uploadFile.type,size:uploadFile.size,original_size:file.size}};
+ const {error:dbError}=await sb.from('shared_items').insert(row);
+ if(dbError){await sb.storage.from('couple-media').remove([path]);throw dbError}
+}
+async function uploadWithButton(inputId,kind,buttonId,isPersonal=false){
+ const input=$('#'+inputId),button=$('#'+buttonId);if(!input||!input.files||!input.files.length){alert('Сначала выбери файл.');return}
+ if(!currentUser){alert('Сначала войди в аккаунт.');return}
+ const files=Array.from(input.files),oldText=button.textContent;let done=0,failed=[];
+ button.disabled=true;
+ try{
+  let next=0;const workers=Array.from({length:Math.min(3,files.length)},async()=>{while(true){const index=next++;if(index>=files.length)return;try{await uploadOneFile(files[index],kind,isPersonal)}catch(err){failed.push(files[index].name+': '+err.message)}finally{done++;button.textContent='Загрузка '+done+'/'+files.length+'…'}}});
+  button.textContent='Загрузка 0/'+files.length+'…';await Promise.all(workers);
+  if(failed.length)alert('Не удалось загрузить некоторые файлы:\n'+failed.join('\n'));
+  else alert('Готово! Загружено файлов: '+done);
+  input.value='';
+  if(isPersonal)await renderPersonal();else await renderPhotos();
+ }finally{button.disabled=false;button.textContent=oldText}
+}
 async function handleMediaUpload(e,kind){const files=[...e.target.files];for(const file of files){if(kind==='image'&&!file.type.startsWith('image/'))continue;if(kind==='video'&&!file.type.startsWith('video/'))continue;if(file.size>50*1024*1024){alert('Файл '+file.name+' больше 50 МБ. Выбери файл поменьше.');continue}try{await uploadCloudMedia(file,kind)}catch(err){alert('Не удалось загрузить '+file.name+': '+err.message);break}}e.target.value='';renderPhotos()}
 $('#uploadPhotosBtn').addEventListener('click',()=>uploadWithButton('photoInput','image','uploadPhotosBtn'));
 $('#uploadVideosBtn').addEventListener('click',()=>uploadWithButton('videoInput','video','uploadVideosBtn'))
