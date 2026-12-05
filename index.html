@@ -179,28 +179,54 @@ function openMediaDb(){if(!('indexedDB' in window))return Promise.reject(new Err
 async function storeMedia(file,category='media'){const db=await openMediaDb();return new Promise((resolve,reject)=>{const tx=db.transaction('media','readwrite');const item={id:crypto.randomUUID(),name:file.name,type:file.type,blob:file,category,created:Date.now()};tx.objectStore('media').add(item);tx.oncomplete=()=>resolve(item);tx.onerror=()=>reject(tx.error)})}
 async function getMedia(){const db=await openMediaDb();return new Promise((resolve,reject)=>{const req=db.transaction('media','readonly').objectStore('media').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)})}
 async function deleteMedia(id){const db=await openMediaDb();return new Promise((resolve,reject)=>{const tx=db.transaction('media','readwrite');tx.objectStore('media').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+
+async function cloudMediaRows(types){const {data:rows,error}=await sb.from('shared_items').select('*').in('item_type',types).order('created_at',{ascending:false});if(error)throw error;return rows||[]}
 async function renderPhotos(){
- const grid=$('#photoGrid');grid.querySelectorAll('[data-object-url]').forEach(el=>URL.revokeObjectURL(el.dataset.objectUrl));grid.innerHTML='';
- const legacy=(data.photos||[]).map((src,i)=>({id:'legacy-'+i,type:'image/legacy',src}));
- let records=[];try{records=await getMedia()}catch(e){grid.innerHTML='<div class="empty" style="grid-column:1/-1">Хранилище медиа недоступно в этом браузере.</div>';return}
- const all=[...legacy,...records.filter(item=>item.category!=='sticker')];
- if(!all.length)grid.innerHTML='<div class="empty" style="grid-column:1/-1">Ваши фото и видео появятся здесь 📷🎬</div>';
- all.forEach(item=>{const card=document.createElement('div');card.className='media-card';let src=item.src||URL.createObjectURL(item.blob);if(item.src){card.innerHTML='<img alt="Фотография из альбома">';card.querySelector('img').src=src}else if(item.type.startsWith('video/')){card.innerHTML='<video controls playsinline preload="metadata"></video>';card.querySelector('video').src=src}else{card.innerHTML='<img alt="Фотография из альбома">';card.querySelector('img').src=src}if(!item.src)card.dataset.objectUrl=src;
- const del=document.createElement('button');del.className='media-delete';del.textContent='Удалить';del.setAttribute('aria-label','Удалить медиа');del.onclick=async()=>{if(!confirm('Удалить этот файл из альбома?'))return;if(item.id.startsWith('legacy-')){data.photos.splice(Number(item.id.slice(7)),1);localStorage.setItem(KEY,JSON.stringify(data))}else{await deleteMedia(item.id)}renderPhotos()};card.appendChild(del)
- grid.appendChild(card)});
- const picker=$('#stickerPicker');picker.innerHTML=stickerChoices.map(s=>'<button type="button" class="sticker-btn" data-sticker="'+s+'" aria-label="Добавить стикер '+s+'">'+s+'</button>').join('');
- picker.querySelectorAll('[data-sticker]').forEach(b=>b.onclick=()=>{data.stickers.push({id:crypto.randomUUID(),emoji:b.dataset.sticker});localStorage.setItem(KEY,JSON.stringify(data));renderStickerWall()});
- renderStickerWall();
+ const grid=$('#photoGrid');grid.innerHTML='';
+ try{
+  const rows=await cloudMediaRows(['photo','video']);
+  if(!rows.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1">Ваши общие фото и видео появятся здесь 📷🎬</div>'}
+  for(const item of rows){
+   const {data:link,error}=await sb.storage.from('couple-media').createSignedUrl(item.storage_path,3600);
+   if(error)continue;
+   const card=document.createElement('div');card.className='media-card';
+   if(item.item_type==='video'){const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=link.signedUrl;card.appendChild(v)}
+   else{const img=document.createElement('img');img.alt=item.title||'Фото';img.src=link.signedUrl;card.appendChild(img)}
+   const del=document.createElement('button');del.className='media-delete';del.textContent='Удалить';del.onclick=async()=>{if(!confirm('Удалить этот файл из общего альбома?'))return;const {error:storageError}=await sb.storage.from('couple-media').remove([item.storage_path]);if(storageError){alert(storageError.message);return}const {error:rowError}=await sb.from('shared_items').delete().eq('id',item.id);if(rowError){alert(rowError.message);return}renderPhotos()};
+   card.appendChild(del);grid.appendChild(card);
+  }
+  const picker=$('#stickerPicker');picker.innerHTML=stickerChoices.map(x=>'<button type="button" class="sticker-btn" data-sticker="'+x+'" aria-label="Добавить стикер '+x+'">'+x+'</button>').join('');
+  picker.querySelectorAll('[data-sticker]').forEach(btn=>btn.onclick=()=>{data.stickers.push({id:crypto.randomUUID(),emoji:btn.dataset.sticker});save()});
+  await renderStickerWall();
+ }catch(err){grid.innerHTML='<div class="empty" style="grid-column:1/-1">Не удалось загрузить облачный альбом: '+esc(err.message)+'</div>'}
 }
-async function renderStickerWall(){const wall=$('#stickerWall');wall.innerHTML='';let custom=[];try{custom=(await getMedia()).filter(x=>x.category==='sticker')}catch(e){}const saved=data.stickers||[];if(!saved.length&&!custom.length){wall.innerHTML='<div class="hint">Пока стикеров нет — выберите понравившиеся выше 💗</div>';return}saved.forEach(s=>{const el=document.createElement('div');el.className='sticker-item';el.textContent=s.emoji;const del=document.createElement('button');del.className='sticker-delete';del.textContent='×';del.setAttribute('aria-label','Удалить стикер');del.onclick=()=>{data.stickers=data.stickers.filter(x=>x.id!==s.id);localStorage.setItem(KEY,JSON.stringify(data));renderStickerWall()};el.appendChild(del);wall.appendChild(el)});custom.forEach(s=>{const el=document.createElement('div');el.className='sticker-item';const img=document.createElement('img');img.className='sticker-image';img.alt='Мой стикер';img.src=URL.createObjectURL(s.blob);el.appendChild(img);const del=document.createElement('button');del.className='sticker-delete';del.textContent='×';del.setAttribute('aria-label','Удалить свой стикер');del.onclick=async()=>{await deleteMedia(s.id);renderStickerWall()};el.appendChild(del);wall.appendChild(el)})}
+async function renderStickerWall(){
+ const wall=$('#stickerWall');wall.innerHTML='';
+ try{
+  const rows=await cloudMediaRows(['sticker']);
+  const saved=data.stickers||[];
+  if(!saved.length&&!rows.length){wall.innerHTML='<div class="hint">Пока стикеров нет — выберите понравившиеся выше 💗</div>';return}
+  saved.forEach(item=>{const el=document.createElement('div');el.className='sticker-item';el.textContent=item.emoji;const del=document.createElement('button');del.className='sticker-delete';del.textContent='×';del.onclick=()=>{data.stickers=data.stickers.filter(x=>x.id!==item.id);save()};el.appendChild(del);wall.appendChild(el)});
+  for(const item of rows){const {data:link,error}=await sb.storage.from('couple-media').createSignedUrl(item.storage_path,3600);if(error)continue;const el=document.createElement('div');el.className='sticker-item';const img=document.createElement('img');img.className='sticker-image';img.alt=item.title||'Стикер';img.src=link.signedUrl;el.appendChild(img);const del=document.createElement('button');del.className='sticker-delete';del.textContent='×';del.onclick=async()=>{if(!confirm('Удалить свой стикер?'))return;await sb.storage.from('couple-media').remove([item.storage_path]);await sb.from('shared_items').delete().eq('id',item.id);renderStickerWall()};el.appendChild(del);wall.appendChild(el)}
+ }catch(err){wall.innerHTML='<div class="hint">Не удалось загрузить стикеры: '+esc(err.message)+'</div>'}
+}
+async function uploadCloudMedia(file,kind){
+ if(!currentUser)throw new Error('Сначала войдите в аккаунт');
+ const path=currentUser.id+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+ const {error:uploadError}=await sb.storage.from('couple-media').upload(path,file,{contentType:file.type,upsert:false});
+ if(uploadError)throw uploadError;
+ const itemType=kind==='image'?'photo':kind==='video'?'video':'sticker';
+ const {error:rowError}=await sb.from('shared_items').insert({created_by:currentUser.id,item_type:itemType,title:file.name,storage_path:path,metadata:{mime_type:file.type,size:file.size}});
+ if(rowError){await sb.storage.from('couple-media').remove([path]);throw rowError}
+}
 function renderAll(){renderCounter();renderChat();renderNotes();renderDates();renderPhotos();$('#startDate').value=data.startDate}
 $('#chatForm').addEventListener('submit',e=>{e.preventDefault();let text=$('#chatInput').value.trim();if(!text)return;data.messages.push({text,author:currentDisplayName||'Мухаммад Али',time:Date.now()});$('#chatInput').value='';save()});
 $('#noteForm').addEventListener('submit',e=>{e.preventDefault();data.notes.push({id:crypto.randomUUID(),text:$('#noteText').value.trim(),author:$('#noteAuthor').value.trim()||currentDisplayName||'Мухаммад Али',time:Date.now()});$('#noteText').value='';save()});
 $('#dateForm').addEventListener('submit',e=>{e.preventDefault();data.dates.push({id:crypto.randomUUID(),name:$('#dateName').value.trim(),date:$('#dateValue').value});$('#dateName').value='';$('#dateValue').value='';save()});
-async function handleMediaUpload(e,kind){const files=[...e.target.files];for(const file of files){if(kind==='image'&&!file.type.startsWith('image/'))continue;if(kind==='video'&&!file.type.startsWith('video/'))continue;if(file.size>100*1024*1024){alert('Файл '+file.name+' больше 100 МБ. Выбери файл поменьше.');continue}try{await storeMedia(file)}catch(err){alert('Не удалось сохранить '+file.name+'. Возможно, в браузере закончилось место.');break}}e.target.value='';renderPhotos()}
+async function handleMediaUpload(e,kind){const files=[...e.target.files];for(const file of files){if(kind==='image'&&!file.type.startsWith('image/'))continue;if(kind==='video'&&!file.type.startsWith('video/'))continue;if(file.size>50*1024*1024){alert('Файл '+file.name+' больше 50 МБ. Выбери файл поменьше.');continue}try{await uploadCloudMedia(file,kind)}catch(err){alert('Не удалось загрузить '+file.name+': '+err.message);break}}e.target.value='';renderPhotos()}
 $('#photoInput').addEventListener('change',e=>handleMediaUpload(e,'image'));
 $('#videoInput').addEventListener('change',e=>handleMediaUpload(e,'video'))
-$('#customStickerInput').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Выбери изображение для стикера.');e.target.value='';return}try{await storeMedia(file,'sticker');renderStickerWall()}catch(err){alert('Не удалось сохранить стикер. Возможно, закончилось место в браузере.')}e.target.value=''});
+$('#customStickerInput').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Выбери изображение для стикера.');e.target.value='';return}if(file.size>50*1024*1024){alert('Стикер больше 50 МБ.');e.target.value='';return}try{await uploadCloudMedia(file,'sticker');renderStickerWall()}catch(err){alert('Не удалось сохранить стикер: '+err.message)}e.target.value=''});
 $('#saveStart').onclick=()=>{data.startDate=$('#startDate').value;save()};
 /* ИГРА ВРЕМЕННО ОТКЛЮЧЕНА. Чтобы вернуть, раскомментируй этот блок.
 const qs=['Кто чаще первым предлагает посмотреть фильм?','Какой совместный день вы хотели бы повторить?','Кто обычно дольше выбирает, что поесть?','Какое место вам обоим хотелось бы посетить?','Что поднимает настроение после сложного дня?'];let qi=0;
