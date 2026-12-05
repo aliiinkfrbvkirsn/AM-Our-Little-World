@@ -255,7 +255,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:poi
 .chat-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 17px;border-bottom:1px solid #ffffff12;background:#ffffff05}
 .chat-heading b{display:block;font-size:15px}.chat-heading small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
 .chat-secure{font-size:9px;letter-spacing:.12em;color:#e7b4d0;border:1px solid #e7a2d32b;background:#e68db514;border-radius:99px;padding:6px 8px;white-space:nowrap}
-.chatlog{display:flex;flex-direction:column;gap:7px;max-height:min(58vh,620px);min-height:300px;overflow-y:auto;overscroll-behavior:contain;padding:16px 12px 18px;scrollbar-width:thin;scrollbar-color:#665477 transparent}
+.chatlog{display:flex;flex-direction:column;gap:7px;height:34vh;max-height:360px;min-height:190px;overflow-y:auto;overscroll-behavior:contain;padding:16px 12px 18px;scrollbar-width:thin;scrollbar-color:#665477 transparent;flex:0 1 auto}.chat-composer{position:sticky;bottom:0;z-index:4;flex-shrink:0}.chat-panel{display:flex;flex-direction:column}.chat-heading{flex-shrink:0}
 .chat-day{align-self:center;margin:8px 0 10px;padding:5px 10px;border-radius:99px;background:#ffffff0b;color:#aaa2b9;font-size:10px}
 .chat-row{display:flex;width:100%;align-items:flex-end}.chat-row.is-mine{justify-content:flex-end}.chat-row.is-theirs{justify-content:flex-start}
 .chat-row .message{display:flex;flex-direction:column;width:fit-content;max-width:min(82%,460px);min-width:64px;padding:9px 12px 7px;border-radius:19px 19px 19px 5px;background:linear-gradient(145deg,#302a43,#272238);border:1px solid #ffffff12;box-shadow:0 4px 13px #0002;overflow-wrap:anywhere;word-break:break-word}
@@ -274,7 +274,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:poi
 .sticker-add{font-size:25px;color:#d7c4ff}.sticker-tray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:12px;background:#171422;border-bottom:1px solid #ffffff12;max-height:190px;overflow:auto}
 .sticker-tray[hidden]{display:none}.sticker-choice{aspect-ratio:1;border:1px solid #ffffff18;border-radius:13px;background:#262136;padding:5px;min-width:0}.sticker-choice img{width:100%;height:100%;object-fit:contain}.sticker-empty{grid-column:1/-1;text-align:center;color:var(--muted);font-size:12px;padding:12px}
 .chat-sticker{display:block;width:min(180px,48vw);height:auto;max-height:190px;object-fit:contain;border-radius:12px}.chat-row .message:has(.chat-sticker){width:fit-content;min-width:0;padding:7px;background:#ffffff08}.chat-row.is-mine .message:has(.chat-sticker){background:#85496755}
-@media(max-width:420px){.chatlog{min-height:280px;max-height:56vh;padding:13px 9px 16px}.chat-row .message{max-width:86%}.chat-heading{padding:14px}.chat-composer{padding:10px}}
+@media(max-width:420px){.chatlog{height:30vh;min-height:180px;max-height:280px;padding:13px 9px 16px}.chat-row .message{max-width:86%}.chat-heading{padding:14px}.chat-composer{padding:10px}}
 @media(prefers-reduced-motion:reduce){.chat-send{transition:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
