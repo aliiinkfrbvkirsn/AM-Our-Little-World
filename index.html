@@ -61,6 +61,7 @@ button:disabled{opacity:.58;cursor:wait;filter:saturate(.7)}
 #authGate .auth-fields input,#authGate .auth-fields select{min-height:48px}
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.media-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.top{margin:-28px -16px 24px;padding:15px 18px}}
 @media(max-width:380px){.app{padding-left:12px;padding-right:12px}.panel{padding:15px}.nav button{font-size:11px}.gallery-tools button{min-width:calc(50% - 8px)}}
+.next-event-panel{position:relative;overflow:hidden;background:linear-gradient(120deg,#30213e,#211d36);border-color:#745276}.next-event-kicker{font-size:10px;letter-spacing:.16em;font-weight:800;color:#f4a6c5;margin-bottom:8px}.next-event-title{font-size:19px;font-weight:800}.next-event-meta{color:var(--muted);font-size:12px;margin-top:5px}.next-event-days{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:7px 11px;border-radius:999px;background:#ff83b71c;color:#ffc0da;font-weight:750;font-size:12px}.next-event-empty{color:var(--muted);font-size:13px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -119,6 +120,7 @@ button:disabled{opacity:.58;cursor:wait;filter:saturate(.7)}
   <button class="tile" data-go="settings"><span class="ico">⚙️</span><b>Настройки</b><small>Дата знакомства и данные</small></button>
  </div>
  <div class="panel"><h3>✨ Маленькое напоминание</h3><div id="daily" class="muted">Самые ценные моменты часто состоят из простых вещей.</div></div>
+ <div class="panel next-event-panel"><div class="next-event-kicker">СЛЕДУЮЩИЙ ОСОБЕННЫЙ ДЕНЬ</div><div id="nextEvent"><span class="muted">Добавьте важную дату в календарь 💗</span></div></div>
 </section>
 
 <section id="chat" class="view">
@@ -287,6 +289,15 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(error){
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function go(id){if(id==='personal')id='photos';document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));history.replaceState(null,'','#'+id);if(id==='chat')$('#chatInput').focus({preventScroll:true})}
 document.addEventListener('click',event=>{const button=event.target.closest('[data-go]');if(button){event.preventDefault();go(button.dataset.go)}});
+function renderNextEvent(){
+ const root=$('#nextEvent');if(!root)return;
+ const today=new Date();today.setHours(0,0,0,0);
+ const upcoming=(data.dates||[]).map(d=>{const p=String(d.date||'').split('-').map(Number);if(p.length!==3||!p[0])return null;let date=new Date(p[0],p[1]-1,p[2]);if(date<today){date.setFullYear(today.getFullYear());if(date<today)date.setFullYear(today.getFullYear()+1)}return {...d,nextDate:date,days:Math.round((date-today)/86400000)}}).filter(Boolean).sort((a,b)=>a.nextDate-b.nextDate);
+ if(!upcoming.length){root.innerHTML='<div class="next-event-empty">Добавьте важную дату в календарь — здесь появится обратный отсчёт ✨</div>';return}
+ const e=upcoming[0],date=e.nextDate.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+ const word=e.days%10===1&&e.days%100!==11?'день':e.days%10>=2&&e.days%10<=4&&!(e.days%100>=12&&e.days%100<=14)?'дня':'дней';
+ root.innerHTML='<div class="next-event-title">'+esc(e.name)+'</div><div class="next-event-meta">'+date+'</div><div class="next-event-days">'+(e.days===0?'Сегодня! 💗':e.days===1?'Уже завтра ✨':'Через '+e.days+' '+word)+'</div>';
+}
 function renderCounter(){if(!data.startDate){$('#counter').innerHTML='<div class="count"><b>♡</b><small>Укажите дату знакомства в настройках</small></div>';return}let start=new Date(data.startDate+'T00:00:00');let days=Math.max(0,Math.floor((new Date().setHours(0,0,0,0)-start.getTime())/86400000));$('#counter').innerHTML=`<div class="count"><b>${days}</b><small>дней</small></div><div class="count"><b>${Math.floor(days/30)}</b><small>примерно месяцев</small></div><div class="count"><b>∞</b><small>воспоминаний впереди</small></div>`}
 function renderChat(){$('#chatlog').innerHTML=data.messages.length?data.messages.map(m=>`<div class="message ${m.author==='Мухаммад Али'?'mine':''}">${esc(m.text)}<small>${esc(m.author)} · ${new Date(m.time).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'})}</small></div>`).join(''):'<div class="empty">Пока здесь тихо. Напишите первое сообщение ✨</div>';$('#chatlog').scrollTop=$('#chatlog').scrollHeight}
 function renderNotes(){$('#notesList').innerHTML=data.notes.length?data.notes.slice().reverse().map(n=>`<div class="item"><div><b>${esc(n.author||'Без подписи')}</b><p>${esc(n.text)}</p><small>${new Date(n.time).toLocaleDateString('ru-RU')}</small></div><button class="btn danger" data-delete-note="${n.id}" aria-label="Удалить послание">×</button></div>`).join(''):'<div class="empty">Здесь появятся ваши послания 💌</div>';document.querySelectorAll('[data-delete-note]').forEach(b=>b.onclick=()=>{data.notes=data.notes.filter(n=>n.id!==b.dataset.deleteNote);save()})}
@@ -394,7 +405,7 @@ async function uploadCloudMedia(file,kind){
  const {error:rowError}=await sb.from('shared_items').insert({created_by:currentUser.id,item_type:itemType,title:file.name,storage_path:path,metadata:{mime_type:file.type,size:file.size}});
  if(rowError){await sb.storage.from('couple-media').remove([path]);throw rowError}
 }
-function renderAll(){renderCounter();renderChat();renderNotes();renderDates();renderPhotos();$('#startDate').value=data.startDate}
+function renderAll(){renderCounter();renderChat();renderNotes();renderDates();renderNextEvent();renderPhotos();$('#startDate').value=data.startDate}
 $('#chatForm').addEventListener('submit',e=>{e.preventDefault();let text=$('#chatInput').value.trim();if(!text)return;data.messages.push({text,author:currentDisplayName||'Мухаммад Али',time:Date.now()});$('#chatInput').value='';save()});
 $('#noteForm').addEventListener('submit',e=>{e.preventDefault();data.notes.push({id:crypto.randomUUID(),text:$('#noteText').value.trim(),author:$('#noteAuthor').value.trim()||currentDisplayName||'Мухаммад Али',time:Date.now()});$('#noteText').value='';save()});
 $('#dateForm').addEventListener('submit',e=>{e.preventDefault();data.dates.push({id:crypto.randomUUID(),name:$('#dateName').value.trim(),date:$('#dateValue').value});$('#dateName').value='';$('#dateValue').value='';save()});
