@@ -278,6 +278,9 @@ async function renderPersonal(){
  }catch(err){grid.innerHTML='<div class="empty">Не удалось загрузить личный альбом: '+esc(err.message)+'</div>'}
 }
 async function uploadPersonal(e,kind){const albumCategory=$('#personalAlbumSelect')?.value||'shared';const files=[...e.target.files];for(const file of files){if(file.size>50*1024*1024){alert('Файл больше 50 МБ.');continue}if(kind==='photo'&&!file.type.startsWith('image/'))continue;if(kind==='video'&&!file.type.startsWith('video/'))continue;try{const path=currentUser.id+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const {error:u}=await sb.storage.from('couple-media').upload(path,file,{contentType:file.type,upsert:false});if(u)throw u;const {error:r}=await sb.from('shared_items').insert({created_by:currentUser.id,item_type:'memory',title:file.name,storage_path:path,metadata:{mime_type:file.type,size:file.size,private_album:true,media_kind:kind,album_category:albumCategory}});if(r){await sb.storage.from('couple-media').remove([path]);throw r}}catch(err){alert('Не удалось загрузить файл: '+err.message);break}}e.target.value='';renderPersonal()}
+
+$('#personalPhotoInput')?.addEventListener('change',e=>uploadPersonal(e,'photo'));
+$('#personalVideoInput')?.addEventListener('change',e=>uploadPersonal(e,'video'));
 async function uploadCloudMedia(file,kind){
  if(!currentUser)throw new Error('Сначала войдите в аккаунт');
  const path=currentUser.id+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
