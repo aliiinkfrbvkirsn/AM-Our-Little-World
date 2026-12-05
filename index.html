@@ -315,19 +315,22 @@ function startRealtimeSync(){
    const row=payload.new||payload.old;
    if(!row||row.title!=='app_state'||payload.eventType==='DELETE')return;
    if(row.metadata?.updated_by===currentUser?.id)return;
-   if(Date.now()-lastLocalEditAt<1800)return;
    if(remoteRefreshTimer)clearTimeout(remoteRefreshTimer);
+   const refreshDelay=Math.max(250,1900-(Date.now()-lastLocalEditAt));
    remoteRefreshTimer=setTimeout(async()=>{
     if(!cloudReady||!currentUser)return;
+    if(Date.now()-lastLocalEditAt<1800){
+     remoteRefreshTimer=setTimeout(()=>startRealtimeSync(),1900-(Date.now()-lastLocalEditAt));
+     return;
+    }
     const {data:remote,error}=await sb.rpc('load_shared_state');
     if(error){console.warn('Realtime refresh:',error.message);return}
-    if(Date.now()-lastLocalEditAt<1800)return;
     applyingRemote=true;
     data={...defaults,...(remote||{}),photos:[]};
     try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
     renderAll();
     applyingRemote=false;
-   },250);
+   },refreshDelay);
   })
   .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('A&M realtime status:',status)});
 }
