@@ -96,14 +96,14 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{max-width:900px;ma
   <p class="hint">Фото и видео сохраняются в памяти этого браузера на устройстве. Для больших видео может потребоваться свободное место.</p>
  </div>
  <div class="panel"><h3>Ваши фото и видео</h3><div id="photoGrid" class="media-grid"></div></div>
- <button class="personal-button" type="button" data-go="personal"><span>💗</span><b>Очень личное</b><small>Отдельный закрытый альбом воспоминаний</small></button>
+ <button class="personal-button" type="button" data-go="personal"><span>💗</span><b>Личный альбом</b><small>Фото и видео только для вас двоих</small></button>
 </section>
 
 <section id="personal" class="view">
- <button class="back" data-go="photos">← Назад к альбому</button><div class="section-head"><h2>💗 Очень личное</h2></div>
- <div class="panel personal-intro"><h3>Ваше тихое место</h3><p class="hint">Отдельный закрытый альбом для личных, неоткровенных фотографий и обычных видео. Доступен только двум аккаунтам вашей пары.</p></div>
- <div class="panel"><h3>Добавить воспоминание</h3><label class="hint" for="personalPhotoInput">📷 Личное фото</label><input id="personalPhotoInput" class="field" style="margin:7px 0 14px" type="file" accept="image/*" multiple><label class="hint" for="personalVideoInput">🎬 Личное видео</label><input id="personalVideoInput" class="field" style="margin-top:7px" type="file" accept="video/*" multiple><p class="hint">Загружайте только обычные личные фото и видео, не интимные материалы. Доступ открыт только после входа в аккаунт пары.</p></div>
- <div class="panel"><h3>Ваши личные воспоминания</h3><div id="personalGrid" class="media-grid"></div></div>
+ <button class="back" data-go="photos">← Назад к альбому</button><div class="section-head"><h2>💗 Личный альбом</h2></div>
+ <div class="panel personal-intro"><h3>Фото и видео только для вас двоих</h3><p class="hint">Здесь можно хранить ваши общие фотографии и видео. Альбом доступен только после входа в аккаунт.</p></div>
+ <div class="panel"><h3>Загрузить фото или видео</h3><label class="hint" for="personalPhotoInput">📷 Фото</label><input id="personalPhotoInput" class="field" style="margin:7px 0 14px" type="file" accept="image/*" multiple><label class="hint" for="personalVideoInput">🎬 Видео</label><input id="personalVideoInput" class="field" style="margin-top:7px" type="file" accept="video/*" multiple><p class="hint">Загружайте сюда только обычные фотографии и видео. Этот альбом виден только участникам вашей пары.</p></div>
+ <div class="panel"><h3>Загруженные фото и видео</h3><div id="personalGrid" class="media-grid"></div></div>
 </section>
 <section id="dates" class="view">
  <button class="back" data-go="home">← На главную</button><div class="section-head"><h2>🗓️ Важные даты</h2></div>
