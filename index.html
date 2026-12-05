@@ -47,7 +47,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{max-width:900px;ma
 </section>
 
 <section id="chat" class="view">
- <button class="back" data-go="home">← На главную</button><div class="section-head"><h2>💬 Сообщения</h2><span class="pill">на этом устройстве</span></div>
+ <button class="back" data-go="home">← На главную</button><div class="section-head"><h2>💬 Сообщения</h2><span class="pill">общее облако A&M</span></div>
  <div class="panel"><div id="chatlog" class="chatlog"></div><form id="chatForm" class="row"><input id="chatInput" class="field" aria-label="Сообщение" placeholder="Написать сообщение..." required maxlength="500"><button class="btn">➤</button></form></div>
  <p class="hint">Пока сообщения сохраняются только в этом браузере. Для общего чата на двух телефонах подключим облачную базу.</p>
 </section>
@@ -102,7 +102,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.app{max-width:900px;ma
 const SUPABASE_URL='https://cmvgpquxnmumigdbqof.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_8Z8C2oaKgaDfRnYbLvS7Ww_OGxkP-8I';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let authMode='signup', currentUser=null, currentDisplayName='';
+let authMode='signup', currentUser=null, currentDisplayName='', cloudReady=false;
 const authGate=document.querySelector('#authGate'), appRoot=document.querySelector('main.app');
 const authStatus=document.querySelector('#authStatus'), inviteLabel=document.querySelector('#inviteLabel');
 function authMessage(message){authStatus.textContent=message}
@@ -159,7 +159,7 @@ const KEY='am_our_world_v1';
 const defaults={startDate:'',messages:[],notes:[],dates:[],photos:[],stickers:[]};
 let data={...defaults};
 try{const stored=localStorage.getItem(KEY);if(stored){const parsed=JSON.parse(stored);if(parsed&&typeof parsed==='object')data={...defaults,...parsed}}}catch(error){console.warn('Не удалось прочитать локальные данные A&M:',error)}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(error){alert('Не удалось сохранить данные: возможно, в браузере закончилось место.')}renderAll()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(error){alert('Не удалось сохранить данные: возможно, в браузере закончилось место.')}renderAll();if(cloudReady&&currentUser){const payload={...data,photos:[]};sb.rpc('save_shared_state',{payload}).then(({error})=>{if(error)console.error('Cloud sync:',error.message)})}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));history.replaceState(null,'','#'+id);if(id==='chat')$('#chatInput').focus({preventScroll:true})}
 document.addEventListener('click',event=>{const button=event.target.closest('[data-go]');if(button){event.preventDefault();go(button.dataset.go)}});
@@ -188,8 +188,8 @@ async function renderPhotos(){
 }
 async function renderStickerWall(){const wall=$('#stickerWall');wall.innerHTML='';let custom=[];try{custom=(await getMedia()).filter(x=>x.category==='sticker')}catch(e){}const saved=data.stickers||[];if(!saved.length&&!custom.length){wall.innerHTML='<div class="hint">Пока стикеров нет — выберите понравившиеся выше 💗</div>';return}saved.forEach(s=>{const el=document.createElement('div');el.className='sticker-item';el.textContent=s.emoji;const del=document.createElement('button');del.className='sticker-delete';del.textContent='×';del.setAttribute('aria-label','Удалить стикер');del.onclick=()=>{data.stickers=data.stickers.filter(x=>x.id!==s.id);localStorage.setItem(KEY,JSON.stringify(data));renderStickerWall()};el.appendChild(del);wall.appendChild(el)});custom.forEach(s=>{const el=document.createElement('div');el.className='sticker-item';const img=document.createElement('img');img.className='sticker-image';img.alt='Мой стикер';img.src=URL.createObjectURL(s.blob);el.appendChild(img);const del=document.createElement('button');del.className='sticker-delete';del.textContent='×';del.setAttribute('aria-label','Удалить свой стикер');del.onclick=async()=>{await deleteMedia(s.id);renderStickerWall()};el.appendChild(del);wall.appendChild(el)})}
 function renderAll(){renderCounter();renderChat();renderNotes();renderDates();renderPhotos();$('#startDate').value=data.startDate}
-$('#chatForm').addEventListener('submit',e=>{e.preventDefault();let text=$('#chatInput').value.trim();if(!text)return;data.messages.push({text,author:'Мухаммад Али',time:Date.now()});$('#chatInput').value='';save()});
-$('#noteForm').addEventListener('submit',e=>{e.preventDefault();data.notes.push({id:crypto.randomUUID(),text:$('#noteText').value.trim(),author:$('#noteAuthor').value.trim()||'Мухаммад Али',time:Date.now()});$('#noteText').value='';save()});
+$('#chatForm').addEventListener('submit',e=>{e.preventDefault();let text=$('#chatInput').value.trim();if(!text)return;data.messages.push({text,author:currentDisplayName||'Мухаммад Али',time:Date.now()});$('#chatInput').value='';save()});
+$('#noteForm').addEventListener('submit',e=>{e.preventDefault();data.notes.push({id:crypto.randomUUID(),text:$('#noteText').value.trim(),author:$('#noteAuthor').value.trim()||currentDisplayName||'Мухаммад Али',time:Date.now()});$('#noteText').value='';save()});
 $('#dateForm').addEventListener('submit',e=>{e.preventDefault();data.dates.push({id:crypto.randomUUID(),name:$('#dateName').value.trim(),date:$('#dateValue').value});$('#dateName').value='';$('#dateValue').value='';save()});
 async function handleMediaUpload(e,kind){const files=[...e.target.files];for(const file of files){if(kind==='image'&&!file.type.startsWith('image/'))continue;if(kind==='video'&&!file.type.startsWith('video/'))continue;if(file.size>100*1024*1024){alert('Файл '+file.name+' больше 100 МБ. Выбери файл поменьше.');continue}try{await storeMedia(file)}catch(err){alert('Не удалось сохранить '+file.name+'. Возможно, в браузере закончилось место.');break}}e.target.value='';renderPhotos()}
 $('#photoInput').addEventListener('change',e=>handleMediaUpload(e,'image'));
