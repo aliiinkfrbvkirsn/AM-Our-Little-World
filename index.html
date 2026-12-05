@@ -324,6 +324,10 @@ function startRealtimeSync(){
     }
     const {data:remote,error}=await sb.rpc('load_shared_state');
     if(error){console.warn('Realtime refresh:',error.message);return}
+    if(Date.now()-lastLocalEditAt<1800){
+     remoteRefreshTimer=setTimeout(refreshRemoteState,Math.max(250,1900-(Date.now()-lastLocalEditAt)));
+     return;
+    }
     applyingRemote=true;
     data={...defaults,...(remote||{}),photos:[]};
     try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
