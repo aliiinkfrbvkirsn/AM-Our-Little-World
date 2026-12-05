@@ -170,7 +170,7 @@ button:disabled{opacity:.58;cursor:wait;filter:saturate(.7)}
 <section id="settings" class="view">
  <button class="back" data-go="home">← На главную</button><div class="section-head"><h2>⚙️ Настройки</h2></div>
  <div class="panel"><h3>Дата знакомства</h3><label class="hint" for="startDate">Выберите дату, с которой считать дни</label><input id="startDate" type="date" class="field" style="margin-top:8px"><button id="saveStart" class="btn" style="margin-top:10px">Сохранить</button></div>
- <div class="panel data-tools-panel"><h3>Данные приложения</h3><p class="hint">JSON-копия сохраняет записи и настройки. Фото и видео остаются отдельно в облачном альбоме.</p><div class="row"><button id="exportData" class="btn secondary">Экспорт данных</button><button id="clearData" class="btn danger">Очистить данные</button></div></div>
+ <div class="panel data-tools-panel"><h3>Данные приложения</h3><p class="hint">JSON-копия сохраняет записи и настройки. Фото и видео остаются отдельно в облачном альбоме.</p><div class="row"><button id="exportData" class="btn secondary">Экспорт данных</button><button id="clearData" class="btn danger">Сбросить кэш</button></div></div>
  <div class="panel"><h3>Важно о приватности</h3><p class="muted">Записи и настройки синхронизируются через аккаунты A&M. Фото и видео хранятся отдельно в закрытом облачном альбоме. Не передавайте пароль и коды приглашения другим людям.</p></div>
 </section>
 <div class="footer">Сделано для Мухаммада Али и Адеми · A&M ♡</div>
@@ -237,7 +237,7 @@ async function activateSession(session){
     if(!signOut){
       document.querySelector('.brand').insertAdjacentHTML('beforeend',' <button id="amSignOut" type="button" class="btn secondary" style="padding:5px 9px;margin-left:8px;font-size:11px">Выйти</button>');
       signOut=document.querySelector('#amSignOut');
-      signOut.onclick=async()=>{await sb.auth.signOut();location.reload()};
+      signOut.onclick=async()=>{signOut.disabled=true;try{await cloudWriteQueue.catch(()=>{});await sb.auth.signOut();location.reload()}catch(error){signOut.disabled=false;alert('Не удалось безопасно выйти: '+error.message)}};
     }
     renderAll();
   })().catch(err=>{
