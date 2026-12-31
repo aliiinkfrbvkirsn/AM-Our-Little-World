@@ -1987,8 +1987,16 @@ async function sendAMPush(message){
   if(channel&&subscribed)return channel;
   if(!currentUser?.id)throw new Error('Сначала войди в свой аккаунт A&M.');
   if(channel){try{await sb.removeChannel(channel)}catch(e){}channel=null;subscribed=false}
-  channel=sb.channel(topic,{config:{private:true}}).on('broadcast',{event:'call-signal'},({payload})=>{handleSignal(payload).catch(e=>console.warn('A&M call signal',e))}).subscribe(s=>{if(s==='SUBSCRIBED')subscribed=true;if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')subscribed=false});
-  await new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{n++;if(subscribed){clearInterval(timer);resolve()}else if(n>35){clearInterval(timer);reject(new Error('Не удалось подключиться к серверу звонков.'))}},200)});
+  const {data:{session},error:sessionError}=await sb.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session?.access_token)throw new Error('Сессия A&M не подтверждена. Войди в аккаунт заново.');
+  await sb.realtime.setAuth(session.access_token);
+  let subscribeError=null;
+  channel=sb.channel(topic,{config:{private:true}}).on('broadcast',{event:'call-signal'},({payload})=>{handleSignal(payload).catch(e=>console.warn('A&M call signal',e))}).subscribe((s,err)=>{
+   if(s==='SUBSCRIBED')subscribed=true;
+   if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED'){subscribed=false;subscribeError=err||new Error('Realtime status: '+s);console.warn('A&M call channel:',s,err||'');}
+  });
+  await new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{n++;if(subscribed){clearInterval(timer);resolve()}else if(subscribeError||n>50){clearInterval(timer);reject(subscribeError||new Error('Не удалось подключиться к серверу звонков. Проверь интернет и повтори попытку.'))}},200)});
   return channel;
  }
  async function sendSignal(type,extra={}){
