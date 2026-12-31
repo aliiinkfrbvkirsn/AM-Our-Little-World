@@ -449,6 +449,14 @@ body.keyboard-open .chat-panel{min-height:0}
 body.keyboard-open .chatlog{max-height:34vh;min-height:20vh}
 @media(prefers-reduced-motion:reduce){.view.active{animation:none}}
 
+
+/* Keep room navigation available after entering chat. */
+body.authenticated:not(.keyboard-open) .nav{display:flex!important}
+body.authenticated .nav{z-index:30}
+body.authenticated .app{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.chat-panel{padding-bottom:0}
+.chat-note{padding-bottom:14px}
+
 </style>
 </head>
 <body>
@@ -742,13 +750,15 @@ function scrollChatToLatest(){
 }
 function go(id){
  if(id==='personal')id='photos';
+ // Do not auto-open the Android keyboard when entering the chat.
+ // Clear any stale keyboard state so room navigation stays available.
+ if(typeof setChatKeyboardState==='function')setChatKeyboardState(false);
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));
  history.replaceState(null,'','#'+id);
  if(id==='chat'){
   scrollChatToLatest();
   setTimeout(scrollChatToLatest,120);
-  $('#chatInput').focus({preventScroll:true});
  }
 }
 document.addEventListener('click',event=>{const button=event.target.closest('[data-go]');if(button){event.preventDefault();go(button.dataset.go)}});
