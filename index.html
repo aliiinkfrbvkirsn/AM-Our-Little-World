@@ -362,7 +362,7 @@ body.keyboard-open .nav{display:none!important}
 
 /* Personal Telegram-style profiles */
 .profile-view{background:#101820;color:#f4f7fa;min-height:100dvh;padding-bottom:34px}.profile-cover{text-align:center;padding:30px 18px 22px;background:linear-gradient(180deg,#202c37,#17212b);margin:0 0 14px}.profile-photo{width:132px;height:132px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#344b5d,#1b2731);border:3px solid #526778;box-shadow:0 8px 30px #0005;font-size:48px;color:#d6e5f1}.profile-photo img{width:100%;height:100%;object-fit:cover}.profile-cover h1{font-size:27px;margin:0 0 6px}.profile-status{font-size:14px;color:#9eacb8}.profile-switch{display:flex;justify-content:center;gap:7px;margin-top:20px}.profile-switch button{border:1px solid #ffffff1a;border-radius:12px;padding:9px 13px;background:#202b36;color:#cbd5df}.profile-switch button.active{background:#526879;color:white}.profile-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:0 14px 18px}.profile-actions button{border:0;border-radius:15px;background:#202b36;color:#fff;padding:13px 3px;display:flex;flex-direction:column;align-items:center;gap:7px}.profile-actions button span{font-size:22px}.profile-actions button b{font-size:12px}.profile-info{margin:0 14px 16px;border-radius:18px;background:#202b36;padding:4px 16px}.profile-info-row{display:flex;flex-direction:column;gap:4px;padding:13px 0;border-bottom:1px solid #ffffff0c}.profile-info-row:last-child{border:0}.profile-info-row span,.profile-editor label{font-size:12px;color:#91a0ad}.profile-info-row b{font-size:15px;font-weight:500;overflow-wrap:anywhere}.profile-editor{margin:0 14px;background:#202b36;border-color:#ffffff16}.profile-editor label{display:block;margin:12px 0 6px}.profile-editor textarea{min-height:70px}.profile-edit-actions{margin-top:12px;flex-wrap:wrap}.profile-edit-actions>*{flex:1;min-width:125px}.profile-footnote{text-align:center;color:#91a0ad;font-size:12px;padding:22px 12px}
-</style>
+\n.nav-profile-icon{display:inline-grid;place-items:center;width:19px;height:19px;border:1.5px solid currentColor;border-radius:50%;font-size:9px;line-height:1;vertical-align:middle}.nav button[data-go="profile"]{font-weight:750}.nav button[data-go="profile"].active{color:#ffc1da}\n</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 #authGate{max-width:480px;margin:8vh auto 24px;padding:22px 18px;background:linear-gradient(145deg,#211e31,#191726);border:1px solid #59415f;border-radius:24px}
@@ -922,7 +922,7 @@ body.keyboard-open #chat.active .chat-composer{
 <div class="footer">Сделано для Мухаммада Али и Адеми · A&M ♡</div>
 </main>
 <nav class="nav" aria-label="Основная навигация">
- <button class="active" data-go="home">⌂<br>Главная</button><button data-go="chat">♡<br>Чат</button><button data-go="notes">✉<br>Послания</button><button data-go="photos">▧<br>Фото</button><button data-go="settings">⚙<br>Ещё</button>
+ <button class="active" data-go="home">⌂<br>Главная</button><button data-go="chat">♡<br>Чат</button><button data-go="notes">✉<br>Послания</button><button data-go="photos">▧<br>Фото</button><button data-go="profile"><span class="nav-profile-icon">●</span><br>Профиль</button>
 </nav>
 <script>
 
