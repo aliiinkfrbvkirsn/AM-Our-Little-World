@@ -1260,6 +1260,23 @@ function go(id){
  }
 }
 document.addEventListener('click',event=>{const button=event.target.closest('[data-go]');if(button){event.preventDefault();if(button.dataset.go==='profile')profileViewingName=currentDisplayName;go(button.dataset.go)}});
+// Keep Android/browser Back inside A&M instead of leaving the web app.
+(function installAppBackGuard(){
+ if(window.__amBackGuardInstalled)return;
+ window.__amBackGuardInstalled=true;
+ const addGuard=()=>{try{history.pushState({amStayInApp:true},'',location.href)}catch(e){}};
+ addGuard();
+ window.addEventListener('popstate',()=>{
+  const viewer=document.getElementById('amGalleryViewer');
+  if(viewer?.classList.contains('open')){
+   closeGalleryViewer();
+  }else{
+   // Back from any app section should not close the app or leave the site.
+   // Keep the current section visible; in-app navigation remains available.
+  }
+  addGuard();
+ });
+})();
 function renderNextEvent(){
  const root=$('#nextEvent');if(!root)return;
  const today=new Date();today.setHours(0,0,0,0);
