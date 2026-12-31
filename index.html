@@ -470,6 +470,28 @@ body.keyboard-open .chat-note{display:none}
 @media(max-width:420px){.chat-panel{height:calc(100dvh - 215px);min-height:330px}}
 @media(prefers-reduced-motion:reduce){body.authenticated .nav{transition:none}}
 
+
+/* Android chat layout correction: keep the composer in the chat flow and
+   let the visual viewport, not scrollIntoView(), define the keyboard layout. */
+body.authenticated .nav{position:fixed;left:0;right:0;bottom:0;z-index:40}
+body.keyboard-open .nav{display:none!important}
+body.keyboard-open .chat-panel{
+ height:calc(var(--am-viewport-height, 100dvh) - 245px);
+ min-height:155px;
+ max-height:calc(var(--am-viewport-height, 100dvh) - 245px);
+}
+body.keyboard-open .chatlog{flex:1 1 0;min-height:0;max-height:none;overflow-y:auto}
+body.keyboard-open .chat-composer{position:sticky;bottom:0;flex:0 0 auto;z-index:12}
+body.keyboard-open .chat-note{display:none}
+.chat-panel{overflow:hidden}
+.chatlog{overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;scrollbar-gutter:stable}
+.chat-row{min-width:0}
+.chat-sticker{width:104px;height:104px;max-width:104px;max-height:104px;object-fit:contain}
+@media(max-width:420px){
+ .chat-panel{height:calc(var(--am-viewport-height, 100dvh) - 215px);min-height:260px}
+ body.keyboard-open .chat-panel{height:calc(var(--am-viewport-height, 100dvh) - 225px);min-height:145px;max-height:calc(var(--am-viewport-height, 100dvh) - 225px)}
+}
+
 </style>
 </head>
 <body>
@@ -926,6 +948,9 @@ $('#chatForm').addEventListener('submit',async e=>{
  const message={text,author:currentDisplayName||'Мухаммад Али',time:Date.now()};
  data.messages=Array.isArray(data.messages)?data.messages:[];
  data.messages.push(message);input.value='';button.disabled=true;save();
+ // Sending our own message is an explicit request to stay at the latest item.
+ renderChat({forceBottom:true});
+ scrollChatToLatest();
  try{
   await cloudWriteQueue;
   sendAMPush(text);
@@ -958,11 +983,13 @@ const chatInput=$('#chatInput');
 function setChatKeyboardState(open){
  document.body.classList.toggle('keyboard-open',open);
  const vv=window.visualViewport;
- const keyboardHeight=open&&vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;
- document.documentElement.style.setProperty('--am-keyboard-height',keyboardHeight+'px');
- if(open)setTimeout(()=>$('#chatForm')?.scrollIntoView({block:'nearest',behavior:'smooth'}),180);
+ const viewportHeight=vv?Math.round(vv.height):window.innerHeight;
+ document.documentElement.style.setProperty('--am-viewport-height',viewportHeight+'px');
+ // The keyboard already resizes the visual viewport on Android. Do not scroll
+ // the whole page to the composer: that was pushing the header over the input.
 }
 if(window.visualViewport){
+ setChatKeyboardState(document.activeElement===chatInput);
  window.visualViewport.addEventListener('resize',()=>{
   const focused=document.activeElement===chatInput;
   setChatKeyboardState(focused);
@@ -1009,6 +1036,9 @@ async function sendSticker(sticker){
  save();
  renderChat({forceBottom:true});
  scrollChatToLatest();
+ // Keep the composer available; sending a sticker must not leave a stale tray
+ // or keyboard state covering the chat controls.
+ setChatKeyboardState(false);
  try{
   await cloudWriteQueue;
   sendAMPush('Отправил(а) стикер');
