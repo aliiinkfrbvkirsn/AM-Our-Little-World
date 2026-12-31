@@ -1053,18 +1053,7 @@ async function activateSession(session){
   activationPromise=(async()=>{
     authLoading.hidden=false;authGate.hidden=true;appRoot.hidden=true;
     currentUser=session.user;
-    const {data:member,error}=await sb.from('couple_members').select('display_name').eq('user_id',session.user.id).maybeSingle();
-    if(error)throw error;
-    if(!member){
-      authLoading.hidden=true;authGate.hidden=false;appRoot.hidden=true;
-      setAuthMode('claim');
-      document.querySelector('#authSubmit').textContent='Подтвердить приглашение';
-      inviteLabel.hidden=false;document.querySelector('#authName').disabled=true;
-      authMessage('Аккаунт создан. Введите персональный код приглашения, чтобы закрепить ваш профиль.');
-      return;
-    }
-    currentDisplayName=member.display_name;
-    if(currentDisplayName==='Адеми'){
+    if(session.user.id==='6db08505-1191-43be-a42f-64de8e66b308'){
       authLoading.hidden=true;authGate.hidden=true;appRoot.hidden=true;
       let paused=document.getElementById('amPausedScreen');
       if(!paused){
@@ -1077,6 +1066,17 @@ async function activateSession(session){
       return;
     }
     document.getElementById('amPausedScreen')?.remove();
+    const {data:member,error}=await sb.from('couple_members').select('display_name').eq('user_id',session.user.id).maybeSingle();
+    if(error)throw error;
+    if(!member){
+      authLoading.hidden=true;authGate.hidden=false;appRoot.hidden=true;
+      setAuthMode('claim');
+      document.querySelector('#authSubmit').textContent='Подтвердить приглашение';
+      inviteLabel.hidden=false;document.querySelector('#authName').disabled=true;
+      authMessage('Аккаунт создан. Введите персональный код приглашения, чтобы закрепить ваш профиль.');
+      return;
+    }
+    currentDisplayName=member.display_name;
     const partnerName=currentDisplayName==='Мухаммад Али'?'Адеми':'Мухаммад Али';
     const partnerNameEl=document.querySelector('#partnerName');if(partnerNameEl)partnerNameEl.textContent=partnerName;
     const partnerFullNameEl=document.querySelector('#partnerFullName');if(partnerFullNameEl)partnerFullNameEl.textContent=partnerName;
