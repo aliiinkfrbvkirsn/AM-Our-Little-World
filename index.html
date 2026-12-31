@@ -310,6 +310,25 @@ body.keyboard-open .chatlog{height:min(26vh,220px);min-height:100px;max-height:2
 
 @media(max-width:420px){.chatlog{height:30vh;min-height:180px;max-height:280px;padding:13px 9px 16px}.chat-row .message{max-width:86%}.chat-heading{padding:14px}.chat-composer{padding:10px}}
 @media(prefers-reduced-motion:reduce){.chat-send{transition:none}}
+
+/* Keep the newest messages clear of the fixed composer. */
+#chat.active #chatlog{
+ padding-bottom:132px!important;
+ scroll-padding-bottom:132px!important;
+}
+#chat.active .chat-composer{
+ bottom:calc(66px + env(safe-area-inset-bottom))!important;
+ transform:translateY(-8px);
+}
+body.keyboard-open #chat.active #chatlog{
+ padding-bottom:82px!important;
+ scroll-padding-bottom:82px!important;
+}
+body.keyboard-open #chat.active .chat-composer{
+ bottom:0!important;
+ transform:translateY(-6px);
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
