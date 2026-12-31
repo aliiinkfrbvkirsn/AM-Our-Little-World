@@ -584,7 +584,22 @@ function startRealtimeSync(){
   .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('A&M realtime status:',status)});
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function go(id){if(id==='personal')id='photos';document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));history.replaceState(null,'','#'+id);if(id==='chat')$('#chatInput').focus({preventScroll:true})}
+function scrollChatToLatest(){
+ const log=document.getElementById('chatlog');if(!log)return;
+ const jump=()=>{log.scrollTop=log.scrollHeight;};
+ requestAnimationFrame(()=>{jump();requestAnimationFrame(jump);});
+}
+function go(id){
+ if(id==='personal')id='photos';
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));
+ history.replaceState(null,'','#'+id);
+ if(id==='chat'){
+  scrollChatToLatest();
+  setTimeout(scrollChatToLatest,120);
+  $('#chatInput').focus({preventScroll:true});
+ }
+}
 document.addEventListener('click',event=>{const button=event.target.closest('[data-go]');if(button){event.preventDefault();go(button.dataset.go)}});
 function renderNextEvent(){
  const root=$('#nextEvent');if(!root)return;
