@@ -1509,6 +1509,14 @@ chatInput.addEventListener('blur',()=>setTimeout(()=>setChatKeyboardState(false)
 window.addEventListener('resize',()=>{if(document.activeElement===chatInput)setChatKeyboardState(true)});
 $('#stickerPickerBtn').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleStickerTray()});
 $('#stickerPickerBtn').addEventListener('pointerup',e=>{e.preventDefault();e.stopPropagation()});
+/* Close emoji/GIF/sticker tray with a tap anywhere outside the tray. */
+document.addEventListener('click',event=>{
+ const tray=$('#stickerTray'),picker=$('#stickerPickerBtn');
+ if(!tray||tray.hidden)return;
+ if(tray.contains(event.target)||picker?.contains(event.target))return;
+ toggleStickerTray(false);
+});
+
 document.querySelectorAll('[data-sticker-tab]').forEach(b=>b.addEventListener('click',()=>{stickerActiveTab=b.dataset.stickerTab;renderStickerTray()}));
 $('#stickerNewPack').addEventListener('click',()=>{
  if(stickerActiveTab!=='stickers')return;
@@ -1582,8 +1590,13 @@ async function sendSticker(sticker){
  }
 }
 function sendEmoji(emoji){
- data.messages=data.messages||[];data.messages.push({text:emoji,author:currentDisplayName||'Мухаммад Али',time:Date.now()});
- save();toggleStickerTray(false);sendAMPush('Отправил(а) сообщение');
+ const input=$('#chatInput');
+ if(!input)return;
+ // Add each selected emoji to the draft; the user sends them together with the send button.
+ const end=input.value.length;
+ if(end>=input.maxLength)return;
+ input.setRangeText(emoji,end,end,'end');
+ input.dispatchEvent(new Event('input',{bubbles:true}));
 }
 function showStickerPreview(sticker,url,isGif=false){
  const root=$('#stickerPreview');if(!root)return;
