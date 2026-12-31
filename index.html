@@ -1520,7 +1520,7 @@ $('#stickerAddBtn').addEventListener('click',()=>{stickerActiveTab='stickers';re
 $('#stickerAddInTray').addEventListener('click',()=>{if(stickerActiveTab==='gif')$('#gifFile').click();else if(stickerActiveTab==='stickers')$('#stickerFile').click()});
 $('#stickerFile').addEventListener('change',async e=>{
  const file=e.target.files?.[0];e.target.value='';if(!file)return;
- if(!/^image\\/(png|jpeg|webp)$/.test(file.type)){alert('Для стикеров выбери PNG, JPG или WebP. GIF добавляется только во вкладке GIF.');return}
+ if(!/^image\/(png|jpeg|webp)$/.test(file.type)){alert('Для стикеров выбери PNG, JPG или WebP. GIF добавляется только во вкладке GIF.');return}
  if(file.size>5*1024*1024){alert('Стикер должен быть не больше 5 МБ.');return}
  try{
   const path=await uploadCloudMedia(file,'sticker');
@@ -1627,7 +1627,8 @@ async function renderStickerTray(){
   const selected=data.stickerPacks.find(p=>p.id===stickerActivePack);
   const filters=[{id:'all',name:'Все'},{id:'favorites',name:'★ Избранное'},{id:'recent',name:'Недавние'},...data.stickerPacks.map(p=>({id:p.id,name:p.name}))];
   filters.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='sticker-pack-chip'+(stickerActivePack===p.id?' active':'');b.textContent=p.name;b.onclick=()=>{stickerActivePack=p.id;renderStickerTray()};packs.appendChild(b)});
-  items=stickerActivePack==='favorites'?data.stickers.filter(x=>(data.stickerFavorites||[]).includes(x.path)):stickerActivePack==='recent'?(data.stickerRecent||[]).map(path=>data.stickers.find(x=>x.path===path)).filter(Boolean):stickerActivePack==='all'?data.stickers.slice():(selected?.stickers||[]).slice();
+  const onlyStickers=list=>list.filter(x=>x.mime!=='image/gif'&&!/\\.gif$/i.test(x.name||''));
+  items=stickerActivePack==='favorites'?onlyStickers(data.stickers.filter(x=>(data.stickerFavorites||[]).includes(x.path))):stickerActivePack==='recent'?onlyStickers((data.stickerRecent||[]).map(path=>data.stickers.find(x=>x.path===path)).filter(Boolean)):stickerActivePack==='all'?onlyStickers(data.stickers.slice()):onlyStickers((selected?.stickers||[]).slice());
   $('#stickerPanelHint').textContent='Нажми, чтобы отправить · удерживай для просмотра';
  }
  if(!items.length){content.innerHTML='<div class="sticker-empty">'+(isGifTab?'Здесь пока нет GIF. Нажми «Добавить GIF».':'Пока пусто. Нажми «Добавить стикер», чтобы загрузить стикер.')+'</div>';return}
