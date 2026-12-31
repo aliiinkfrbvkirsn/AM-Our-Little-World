@@ -1466,7 +1466,7 @@ $('#chatForm').addEventListener('submit',async e=>{
   alert('Сообщение не удалось сохранить в облаке. Проверь интернет и попробуй ещё раз.\n'+(error.message||''));
  }finally{button.disabled=false}
 });
-let stickerActiveTab='stickers',stickerActivePack='all',stickerHoldTimer=null,stickerHoldTriggered=false;
+let stickerActiveTab='stickers',stickerActivePack='all',gifActiveFilter='all',stickerHoldTimer=null,stickerHoldTriggered=false;
 const stickerEmojiSet='😀 😃 😄 😁 😆 😅 😂 🙂 🙃 😉 😊 😍 🥰 😘 😗 😙 😚 😋 😛 😜 🤪 🤗 🤭 🥹 😎 🤩 🥳 😏 😴 😭 😢 🥺 😤 😡 🤔 🙄 😇 🤝 🙌 👏 👍 👎 ❤️ 🩷 🧡 💛 💚 💙 💜 🖤 🤍 💔 💕 💞 💓 💗 💖 💘 💝 ✨ ⭐ 🌙 ☀️ 🌸 🌷 🥀 🦋 🐱 🐻 🐼 🐰 🐣 🍓 🍒 🍑 🍰 🎂 ☕'.split(' ');
 function ensureStickerPacks(){
  data.stickers=Array.isArray(data.stickers)?data.stickers:[];
@@ -1585,15 +1585,15 @@ function sendEmoji(emoji){
  data.messages=data.messages||[];data.messages.push({text:emoji,author:currentDisplayName||'Мухаммад Али',time:Date.now()});
  save();toggleStickerTray(false);sendAMPush('Отправил(а) сообщение');
 }
-function showStickerPreview(sticker,url){
+function showStickerPreview(sticker,url,isGif=false){
  const root=$('#stickerPreview');if(!root)return;
  root.hidden=false;root.innerHTML='';
  const close=document.createElement('button');close.className='sticker-preview-close';close.type='button';close.textContent='×';close.onclick=()=>root.hidden=true;root.appendChild(close);
  const img=document.createElement('img');img.src=url;img.alt=sticker.name||'Стикер';root.appendChild(img);
  const name=document.createElement('div');name.className='sticker-preview-name';name.textContent=sticker.name||'Стикер';root.appendChild(name);
  const actions=document.createElement('div');actions.className='sticker-preview-actions';
- const send=document.createElement('button');send.className='primary';send.textContent='Отправить';send.onclick=()=>{root.hidden=true;sendSticker(sticker)};
- const fav=document.createElement('button');const isFav=(data.stickerFavorites||[]).includes(sticker.path);fav.textContent=isFav?'Убрать из избранного':'Добавить в избранное';fav.onclick=()=>{data.stickerFavorites=isFav?data.stickerFavorites.filter(x=>x!==sticker.path):[...data.stickerFavorites,sticker.path];save();showStickerPreview(sticker,url)};
+ const send=document.createElement('button');send.className='primary';send.textContent='Отправить';send.onclick=()=>{root.hidden=true;if(isGif)sendGif(sticker);else sendSticker(sticker)};
+ const fav=document.createElement('button');const list=isGif?(data.gifFavorites||[]):(data.stickerFavorites||[]);const isFav=list.includes(sticker.path);fav.textContent=isFav?'Убрать из избранного':'Добавить в избранное';fav.onclick=()=>{const current=isGif?(data.gifFavorites||[]):(data.stickerFavorites||[]);const next=isFav?current.filter(x=>x!==sticker.path):[...current,sticker.path];if(isGif)data.gifFavorites=next;else data.stickerFavorites=next;save();showStickerPreview(sticker,url,isGif)};
  const remove=document.createElement('button');remove.textContent='Закрыть';remove.onclick=()=>root.hidden=true;
  actions.append(send,fav,remove);root.appendChild(actions);
 }
@@ -1620,8 +1620,8 @@ async function renderStickerTray(){
   const favorites=Array.isArray(data.gifFavorites)?data.gifFavorites:[];
   const recent=Array.isArray(data.gifRecent)?data.gifRecent:[];
   const filters=[{id:'all',name:'Все GIF'},{id:'favorites',name:'★ Избранное'},{id:'recent',name:'Недавние'}];
-  filters.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='sticker-pack-chip'+(stickerActivePack===p.id?' active':'');b.textContent=p.name;b.onclick=()=>{stickerActivePack=p.id;renderStickerTray()};packs.appendChild(b)});
-  items=stickerActivePack==='favorites'?gifs.filter(x=>favorites.includes(x.path)):stickerActivePack==='recent'?recent.map(path=>gifs.find(x=>x.path===path)).filter(Boolean):gifs.slice();
+  filters.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='sticker-pack-chip'+(gifActiveFilter===p.id?' active':'');b.textContent=p.name;b.onclick=()=>{gifActiveFilter=p.id;renderStickerTray()};packs.appendChild(b)});
+  items=gifActiveFilter==='favorites'?gifs.filter(x=>favorites.includes(x.path)):gifActiveFilter==='recent'?recent.map(path=>gifs.find(x=>x.path===path)).filter(Boolean):gifs.slice();
   $('#stickerPanelHint').textContent='Выбери GIF, чтобы отправить';
  }else{
   const selected=data.stickerPacks.find(p=>p.id===stickerActivePack);
@@ -1638,7 +1638,7 @@ async function renderStickerTray(){
    const favList=isGifTab?(data.gifFavorites||[]):(data.stickerFavorites||[]);
    if(favList.includes(item.path)){const mark=document.createElement('span');mark.className='sticker-fav-mark';mark.textContent='★';b.appendChild(mark)}
    let holdTimer=null,held=false;
-   b.addEventListener('pointerdown',()=>{held=false;holdTimer=setTimeout(()=>{held=true;showStickerPreview(item,url)},420)});
+   b.addEventListener('pointerdown',()=>{held=false;holdTimer=setTimeout(()=>{held=true;showStickerPreview(item,url,isGifTab)},420)});
    ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(holdTimer)));
    b.addEventListener('click',()=>{if(held){held=false;return}if(isGifTab)sendGif(item);else sendSticker(item)});
    content.appendChild(b);
