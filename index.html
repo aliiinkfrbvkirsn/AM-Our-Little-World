@@ -639,6 +639,27 @@ body.keyboard-open #chat.active{bottom:0!important}
 body.keyboard-open #chat.active #chatlog{padding-bottom:100px!important;scroll-padding-bottom:100px!important}
 body.keyboard-open #chat.active .chat-composer{bottom:0!important;padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
 body.keyboard-open .nav{display:none!important}
+
+/* STICKER TRAY SIZE FIX: show the full picker instead of clipping it. */
+#chat.active #stickerTray{
+ flex:0 0 auto!important;
+ width:calc(100% - 28px)!important;
+ max-height:min(56vh,480px)!important;
+ height:auto!important;
+ overflow:hidden!important;
+ margin:8px 14px 10px!important;
+ box-sizing:border-box!important;
+}
+#chat.active #stickerTray .sticker-tabs,
+#chat.active #stickerTray .sticker-toolbar,
+#chat.active #stickerTray .sticker-panel-footer{flex:0 0 auto!important}
+#chat.active #stickerTray .sticker-panel-content{
+ flex:1 1 auto!important;
+ min-height:150px!important;
+ max-height:min(34vh,290px)!important;
+ overflow-y:auto!important;
+}
+#chat.active #chatlog{min-height:0!important}
 </style>
 </head>
 <body>
