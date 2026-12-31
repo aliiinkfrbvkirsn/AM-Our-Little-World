@@ -696,16 +696,14 @@ body.keyboard-open #chat.active .chat-composer{bottom:0!important}
 body.keyboard-open #chat.active{bottom:0!important}
 body.keyboard-open #chat.active .chat-composer{bottom:0!important}
 
-/* FINAL COMPOSER POSITION: sit immediately above the fixed bottom navigation. */
-#chat.active{bottom:66px!important}
+/* FINAL CHAT GEOMETRY: composer and chat end exactly at the nav's top edge. */
+#chat.active{bottom:var(--am-nav-clearance,66px)!important}
 #chat.active .chat-composer{
- bottom:66px!important;
- transform:translateY(0)!important;
+ position:fixed!important;left:0!important;right:0!important;
+ bottom:var(--am-nav-clearance,66px)!important;
+ margin:0!important;transform:none!important;z-index:80!important;
 }
-#chat.active #chatlog{
- padding-bottom:76px!important;
- scroll-padding-bottom:76px!important;
-}
+#chat.active #chatlog{padding-bottom:88px!important;scroll-padding-bottom:88px!important}
 body.keyboard-open #chat.active{bottom:0!important}
 body.keyboard-open #chat.active .chat-composer{bottom:0!important}
 </style>
@@ -1478,8 +1476,8 @@ async function sendAMPush(message){
   if(!nav)return;
   var r=nav.getBoundingClientRect();
   if(r.height>0 && getComputedStyle(nav).display!=='none'){
-   var offset=Math.max(0,window.innerHeight-r.top);
-   document.documentElement.style.setProperty('--am-nav-clearance',offset+'px');
+   /* The fixed nav is bottom-anchored, so its measured height is the exact gap. */
+   document.documentElement.style.setProperty('--am-nav-clearance',r.height+'px');
   }
  }
  var schedule=function(){requestAnimationFrame(syncAMChatComposer)};
