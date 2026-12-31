@@ -1120,7 +1120,21 @@ let chatReactionHoldTimer=null,chatReactionHeld=false,chatReactionStart=null;
   clearTimeout(chatReactionHoldTimer);
   chatReactionHoldTimer=setTimeout(()=>{chatReactionHeld=true;openMenu(row)},480);
  });
- ['pointerup','pointercancel','pointerleave'].forEach(type=>log.addEventListener(type,()=>{clearTimeout(chatReactionHoldTimer);chatReactionStart=null}));
+ let chatReactionLastTap=null;
+ log.addEventListener('pointerup',e=>{
+  clearTimeout(chatReactionHoldTimer);
+  const start=chatReactionStart;chatReactionStart=null;
+  if(!start||chatReactionHeld||e.target.closest('button'))return;
+  const moved=Math.hypot(e.clientX-start.x,e.clientY-start.y);
+  if(moved>12)return;
+  const now=Date.now(),row=start.row;
+  if(chatReactionLastTap&&chatReactionLastTap.row===row&&now-chatReactionLastTap.time<340){
+   chatReactionLastTap=null;
+   const index=Number(row.dataset.chatMessage);
+   if(Number.isInteger(index))toggleChatReaction(index,'❤️');
+  }else chatReactionLastTap={row,time:now};
+ });
+ ['pointercancel','pointerleave'].forEach(type=>log.addEventListener(type,()=>{clearTimeout(chatReactionHoldTimer);chatReactionStart=null}));
  log.addEventListener('pointermove',e=>{if(chatReactionStart&&Math.hypot(e.clientX-chatReactionStart.x,e.clientY-chatReactionStart.y)>12)clearTimeout(chatReactionHoldTimer)});
  log.addEventListener('contextmenu',e=>{const row=e.target.closest('[data-chat-message]');if(row){e.preventDefault();openMenu(row)}});
  log.addEventListener('click',e=>{
