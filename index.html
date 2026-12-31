@@ -1523,3 +1523,98 @@ async function sendAMPush(message){
 })();
 </script>
 </body></html>
+
+/* A&M CHAT — clean messenger layout (single flex column, no floating composer). */
+#chat.active{
+ position:fixed!important;
+ top:var(--am-chat-top,58px)!important;
+ left:0!important;right:0!important;
+ bottom:var(--am-nav-clearance,66px)!important;
+ display:flex!important;flex-direction:column!important;
+ min-height:0!important;overflow:hidden!important;
+ padding:0!important;margin:0!important;
+}
+#chat.active>.back,
+#chat.active>.section-head,
+#chat.active+.chat-note,
+#chat.active .chat-note{display:none!important}
+#chat.active>.chat-panel{
+ display:flex!important;flex:1 1 auto!important;
+ flex-direction:column!important;
+ width:100%!important;height:auto!important;
+ min-height:0!important;margin:0!important;
+ padding:0!important;overflow:hidden!important;
+ border:0!important;border-radius:0!important;
+ background:#17212b!important;box-shadow:none!important;
+}
+#chat.active .chat-heading{
+ flex:0 0 auto!important;min-height:58px!important;
+ padding:10px 16px!important;
+ background:#202b36!important;
+ border-bottom:1px solid #ffffff12!important;
+}
+#chat.active .chat-heading b{font-size:16px!important}
+#chat.active .chat-heading small{font-size:11px!important}
+#chat.active #stickerTray{
+ position:relative!important;inset:auto!important;
+ flex:0 1 auto!important;width:auto!important;
+ height:auto!important;min-height:0!important;
+ max-height:min(43vh,360px)!important;
+ margin:0!important;border-radius:0!important;
+ overflow:hidden!important;z-index:2!important;
+ box-shadow:0 4px 14px #0003!important;
+}
+#chat.active #stickerTray .sticker-panel-content{
+ flex:1 1 auto!important;min-height:0!important;
+ max-height:min(25vh,220px)!important;
+ overflow-y:auto!important;
+}
+#chat.active #chatlog{
+ display:flex!important;flex:1 1 0!important;
+ flex-direction:column!important;
+ width:100%!important;height:0!important;
+ min-height:0!important;max-height:none!important;
+ margin:0!important;padding:12px 12px 14px!important;
+ overflow-y:auto!important;overscroll-behavior:contain!important;
+ background:#17212b!important;
+}
+#chat.active .chat-composer{
+ position:relative!important;inset:auto!important;
+ display:flex!important;flex:0 0 auto!important;
+ width:100%!important;min-height:62px!important;
+ margin:0!important;padding:8px 9px calc(8px + env(safe-area-inset-bottom))!important;
+ background:#202b36!important;
+ border-top:1px solid #ffffff12!important;
+ z-index:3!important;transform:none!important;
+}
+#chat.active .chat-composer .field{
+ flex:1 1 0!important;min-width:0!important;
+ min-height:44px!important;
+}
+#chat.active .chat-composer button{flex-shrink:0!important}
+#chat.active .chat-row.sticker-row .chat-sticker{
+ width:108px!important;height:108px!important;
+ max-width:108px!important;max-height:108px!important;
+ object-fit:contain!important;
+}
+body.keyboard-open #chat.active{
+ top:0!important;bottom:0!important;
+}
+body.keyboard-open #chat.active .chatlog{
+ min-height:0!important;
+}
+body.keyboard-open #chat.active .chat-composer{
+ position:relative!important;bottom:auto!important;
+ padding-bottom:8px!important;
+}
+body.keyboard-open #chat.active #stickerTray{
+ max-height:34vh!important;
+}
+@media(max-width:420px){
+ #chat.active .chat-heading{min-height:54px!important;padding:8px 13px!important}
+ #chat.active .chat-composer{gap:6px!important;padding-left:7px!important;padding-right:7px!important}
+ #chat.active .sticker-open,#chat.active .sticker-add{width:38px!important;height:38px!important;flex-basis:38px!important}
+ #chat.active .chat-send{width:42px!important;height:42px!important;flex-basis:42px!important}
+ #chat.active .chat-row.sticker-row .chat-sticker{width:96px!important;height:96px!important;max-width:96px!important;max-height:96px!important}
+}
+
