@@ -732,6 +732,10 @@ body.keyboard-open #chat.active .chat-composer{
  position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;
 }
 
+/* Reaction button fallback for touch screens */
+.chat-react-open{display:inline-grid;place-items:center;width:28px;height:26px;margin-top:5px;border:1px solid #ffffff20;border-radius:999px;background:#211c31;color:#d9c9e9;font-size:16px;opacity:.85}
+.chat-react-open:active{transform:scale(1.08);background:#49304d}
+.chat-reaction-menu{position:relative;z-index:2}
 /* Telegram-like reactions */
 .chat-reaction-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .chat-reaction{border:1px solid #ffffff26;border-radius:999px;padding:3px 8px;background:#211c31;color:#fff;font-size:13px;line-height:1.35}
@@ -1078,7 +1082,7 @@ function renderChat(options={}){
   const own=!!currentDisplayName&&m.author===currentDisplayName;
   const time=date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
   const reactions=Object.entries(m.reactions||{}).filter(([emoji,users])=>Array.isArray(users)&&users.length).map(([emoji,users])=>'<button type="button" class="chat-reaction'+(users.includes(currentDisplayName)?' mine':'')+'" data-reaction-index="'+index+'" data-reaction-emoji="'+esc(emoji)+'">'+esc(emoji)+' <span>'+users.length+'</span></button>').join('');
-  const reactionBar='<div class="chat-reaction-list">'+reactions+'</div><div class="chat-reaction-menu" hidden>'+['❤️','😂','😍','😮','😢','🔥','👍'].map(emoji=>'<button type="button" data-reaction-index="'+index+'" data-reaction-emoji="'+emoji+'" aria-label="Реакция '+emoji+'">'+emoji+'</button>').join('')+'</div>';
+  const reactionBar='<div class="chat-reaction-list">'+reactions+'</div><button type="button" class="chat-react-open" data-reaction-open="'+index+'" aria-label="Добавить реакцию">☺</button><div class="chat-reaction-menu" hidden>'+['❤️','😂','😍','😮','😢','🔥','👍'].map(emoji=>'<button type="button" data-reaction-index="'+index+'" data-reaction-emoji="'+emoji+'" aria-label="Реакция '+emoji+'">'+emoji+'</button>').join('')+'</div>';
   if(m.kind==='sticker'&&m.stickerPath){
    return separator+'<div class="chat-row sticker-row '+(own?'is-mine':'is-theirs')+'" data-chat-message="'+index+'"><div class="message"><img class="chat-sticker" data-sticker-path="'+esc(m.stickerPath)+'" alt="Стикер" width="112" height="112">'+reactionBar+'</div></div>';
   }
@@ -1122,8 +1126,10 @@ let chatReactionHoldTimer=null,chatReactionHeld=false,chatReactionStart=null;
  log.addEventListener('click',e=>{
   const reaction=e.target.closest('[data-reaction-index][data-reaction-emoji]');
   if(reaction){e.preventDefault();e.stopPropagation();toggleChatReaction(Number(reaction.dataset.reactionIndex),reaction.dataset.reactionEmoji);return}
+  const opener=e.target.closest('[data-reaction-open]');
+  if(opener){e.preventDefault();e.stopPropagation();const row=opener.closest('[data-chat-message]');const menu=row?.querySelector('.chat-reaction-menu');if(menu){const wasOpen=!menu.hidden;log.querySelectorAll('.chat-reaction-menu').forEach(x=>x.hidden=true);menu.hidden=wasOpen;}return}
   if(chatReactionHeld){e.preventDefault();chatReactionHeld=false;return}
-  if(!e.target.closest('[data-chat-message]'))log.querySelectorAll('.chat-reaction-menu').forEach(x=>x.hidden=true);
+  if(!e.target.closest('.chat-reaction-menu'))log.querySelectorAll('.chat-reaction-menu').forEach(x=>x.hidden=true);
  });
  document.addEventListener('click',e=>{if(!e.target.closest('#chatlog'))log.querySelectorAll('.chat-reaction-menu').forEach(x=>x.hidden=true)});
 })();
