@@ -869,7 +869,7 @@ body.keyboard-open #chat.active .chat-composer{
   <div class="profile-photo" id="profileAvatar">♡</div>
   <h1 id="profileDisplayName">Профиль</h1>
   <div class="profile-status" id="profileStatusText">в вашем маленьком мире A&amp;M</div>
-  <div class="profile-switch"><button type="button" id="profileSelfBtn" class="active">Мой профиль</button><button type="button" id="profilePartnerBtn">Профиль Адеми</button></div>
+  <div class="profile-switch"><button type="button" id="profilePartnerBtn">Профиль собеседника</button></div>
  </div>
  <div class="profile-actions">
   <button data-go="chat"><span>●</span><b>Чат</b></button><button data-go="photos"><span>▧</span><b>Медиа</b></button><button data-go="notes"><span>✉</span><b>Послания</b></button><button data-go="dates"><span>♡</span><b>Даты</b></button>
@@ -1143,8 +1143,10 @@ const profileOtherName=()=>currentDisplayName==='Мухаммад Али'?'Ад�
 function profileRecord(name){data.profiles=data.profiles||{};return data.profiles[name]||(data.profiles[name]={name,bio:'',status:'Вместе в A&M ♡',photoPath:''})}
 async function renderPersonalProfile(){
  const self=currentDisplayName, viewing=profileViewingName||self, mine=viewing===self, record=profileRecord(viewing);
- $('#profileSelfBtn').classList.toggle('active',mine);$('#profilePartnerBtn').classList.toggle('active',!mine);
- $('#profilePartnerBtn').textContent='Профиль '+profileOtherName();
+ const partnerBtn=$('#profilePartnerBtn');
+ partnerBtn.textContent='Профиль '+profileOtherName();
+ partnerBtn.classList.toggle('active',!mine);
+ partnerBtn.hidden=!mine;
  $('#profileEditor').hidden=!mine;
  $('#profileDisplayName').textContent=record.name||viewing;
  $('#profileInfoName').textContent=record.name||viewing;
@@ -1155,7 +1157,6 @@ async function renderPersonalProfile(){
  if(record.photoPath){try{const url=await signedStickerUrl(record.photoPath);avatar.innerHTML='<img alt="Фото профиля" src="'+url+'">'}catch(e){console.warn('Profile photo:',e.message)}}
  if(mine){$('#profileNameInput').value=record.name||viewing;$('#profileBioInput').value=record.bio||'';$('#profileStatusInput').value=record.status||''}
 }
-$('#profileSelfBtn').addEventListener('click',()=>{profileViewingName=currentDisplayName;renderPersonalProfile()});
 $('#profilePartnerBtn').addEventListener('click',()=>{profileViewingName=profileOtherName();renderPersonalProfile()});
 $('#profilePhotoBtn').addEventListener('click',()=>$('#profilePhotoInput').click());
 $('#profilePhotoInput').addEventListener('change',async e=>{
@@ -1184,7 +1185,7 @@ $('#profileSaveBtn').addEventListener('click',async()=>{
 
 document.getElementById("chatProfileBtn")?.addEventListener("click",()=>{profileViewingName=profileOtherName();go("profile")});
 document.getElementById("chatMoreBtn")?.addEventListener("click",()=>{const menu=document.getElementById("chatMoreMenu");if(menu)menu.hidden=!menu.hidden});
-document.getElementById("chatMoreMenu")?.addEventListener("click",e=>{const action=e.target.closest("[data-chat-menu]")?.dataset.chatMenu;if(!action)return;document.getElementById("chatMoreMenu").hidden=true;if(action==="home")go("home");else{profileViewingName=action==="mine"?currentDisplayName:profileOtherName();go("profile")}});
+document.getElementById("chatMoreMenu")?.addEventListener("click",e=>{const action=e.target.closest("[data-chat-menu]")?.dataset.chatMenu;if(!action)return;document.getElementById("chatMoreMenu").hidden=true;if(action==="home")go("home");else{profileViewingName=profileOtherName();go("profile")}});
 document.getElementById("chatPinnedBtn")?.addEventListener("click",()=>{const preview=document.getElementById("chatPinnedPreview");if(preview)preview.textContent="Закрепление сообщений добавим следующим этапом."});
 function go(id){
  if(id==='personal')id='photos';
@@ -1195,7 +1196,7 @@ function go(id){
  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));
  history.replaceState(null,'','#'+id);
  if(id==='profile'){
-  profileViewingName=currentDisplayName;
+  if(!profileViewingName)profileViewingName=currentDisplayName;
   renderPersonalProfile();
  }
  if(id==='chat'){
@@ -1203,7 +1204,7 @@ function go(id){
   setTimeout(scrollChatToLatest,120);
  }
 }
-document.addEventListener('click',event=>{const button=event.target.closest('[data-go]');if(button){event.preventDefault();go(button.dataset.go)}});
+document.addEventListener('click',event=>{const button=event.target.closest('[data-go]');if(button){event.preventDefault();if(button.dataset.go==='profile')profileViewingName=currentDisplayName;go(button.dataset.go)}});
 function renderNextEvent(){
  const root=$('#nextEvent');if(!root)return;
  const today=new Date();today.setHours(0,0,0,0);
