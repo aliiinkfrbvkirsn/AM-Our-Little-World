@@ -410,6 +410,7 @@ body.keyboard-open .nav{display:none!important}
  background:#202b36!important;border:0!important;
  border-bottom:1px solid #ffffff12!important;
 }
+.sticker-toolbar[hidden],.sticker-panel-footer[hidden]{display:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -909,7 +910,7 @@ body.keyboard-open #chat.active .chat-composer{
    <button class="chat-back-btn" type="button" data-go="home" aria-label="Назад">‹</button>
    <button class="chat-person" type="button" id="chatProfileBtn" aria-label="Открыть профиль собеседника"><span class="chat-head-avatar" id="chatHeadAvatar">А</span><span class="chat-head-copy"><b id="chatHeadName">Адеми</b><small id="chatHeadStatus">ваш личный чат A&amp;M</small></span></button>
    <div class="chat-heading-actions"><button class="chat-call-btn" type="button" disabled aria-label="Звонки скоро появятся" title="Звонки появятся позже">☎</button><button class="chat-more-btn" type="button" id="chatMoreBtn" aria-label="Меню чата">⋮</button></div>
-   <div class="chat-more-menu" id="chatMoreMenu" hidden><button type="button" data-chat-menu="profile">Профиль собеседника</button><button type="button" data-chat-menu="mine">Мой профиль</button><button type="button" data-chat-menu="home">На главную</button></div>
+   <div class="chat-more-menu" id="chatMoreMenu" hidden><button type="button" data-chat-menu="profile">Профиль собеседника</button><button type="button" data-chat-menu="home">На главную</button></div>
   </div>
   <button class="chat-pinned" type="button" id="chatPinnedBtn"><span class="chat-pin-mark">▏</span><span class="chat-pinned-copy"><b>Закреплённое сообщение</b><small id="chatPinnedPreview">Важное для вас двоих · A&amp;M</small></span><span class="chat-pin-icon">⌁</span></button>
   <div id="stickerTray" class="sticker-tray" hidden>
@@ -918,13 +919,13 @@ body.keyboard-open #chat.active .chat-composer{
     <button type="button" class="sticker-tab" data-sticker-tab="gif">GIF</button>
     <button type="button" class="sticker-tab" data-sticker-tab="stickers">Стикеры</button>
    </div>
-   <div class="sticker-toolbar"><div id="stickerPackList" class="sticker-pack-list"></div><button type="button" id="stickerNewPack" class="sticker-tool-btn">＋ Набор</button></div>
+   <div class="sticker-toolbar" id="stickerToolbar"><div id="stickerPackList" class="sticker-pack-list"></div><button type="button" id="stickerNewPack" class="sticker-tool-btn">＋ Набор</button></div>
    <div id="stickerPanelContent" class="sticker-panel-content"></div>
-   <div class="sticker-panel-footer"><span id="stickerPanelHint">Нажми на стикер, чтобы отправить</span><button type="button" id="stickerAddInTray" class="sticker-tool-btn">＋ Добавить</button></div>
+   <div class="sticker-panel-footer" id="stickerPanelFooter"><span id="stickerPanelHint">Нажми на стикер, чтобы отправить</span><button type="button" id="stickerAddInTray" class="sticker-tool-btn">＋ Добавить стикер</button></div>
    <div id="stickerPreview" class="sticker-preview" hidden></div>
   </div>
   <div id="chatlog" class="chatlog" role="log" aria-live="polite" aria-relevant="additions text"></div>
-  <form id="chatForm" class="chat-composer"><button id="stickerPickerBtn" class="sticker-open" type="button" aria-label="Мои стикеры" title="Мои стикеры" aria-expanded="false">☺</button><input id="chatInput" class="field" aria-label="Сообщение" placeholder="Написать сообщение..." maxlength="500" autocomplete="off"><input id="stickerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden><input id="chatMediaInput" type="file" accept="image/*,video/*" multiple hidden><button id="chatMediaBtn" class="chat-attach" type="button" aria-label="Отправить фото или видео" title="Фото или видео">📎</button><button id="stickerAddBtn" class="sticker-add" type="button" aria-label="Добавить свой стикер" title="Добавить стикер">＋</button><button class="chat-send" type="submit" aria-label="Отправить сообщение">➤</button></form>
+  <form id="chatForm" class="chat-composer"><button id="stickerPickerBtn" class="sticker-open" type="button" aria-label="Мои стикеры" title="Мои стикеры" aria-expanded="false">☺</button><input id="chatInput" class="field" aria-label="Сообщение" placeholder="Написать сообщение..." maxlength="500" autocomplete="off"><input id="stickerFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><input id="gifFile" type="file" accept="image/gif" hidden><input id="chatMediaInput" type="file" accept="image/*,video/*" multiple hidden><button id="chatMediaBtn" class="chat-attach" type="button" aria-label="Отправить фото или видео" title="Фото или видео">📎</button><button id="stickerAddBtn" class="sticker-add" type="button" aria-label="Добавить свой стикер" title="Добавить стикер">＋</button><button class="chat-send" type="submit" aria-label="Отправить сообщение">➤</button></form>
  </div>
  <p class="hint chat-note">Сообщения сохраняются в общем пространстве A&M и синхронизируются между вашими аккаунтами.</p>
 </section>
@@ -971,6 +972,7 @@ body.keyboard-open #chat.active .chat-composer{
  <div class="panel"><h3>Дата знакомства</h3><label class="hint" for="startDate">Выберите дату, с которой считать дни</label><input id="startDate" type="date" class="field" style="margin-top:8px"><button id="saveStart" class="btn" style="margin-top:10px">Сохранить</button></div>
  <div class="panel"><h3>Уведомления о сообщениях</h3><p class="hint">Разрешите уведомления, чтобы получать сообщения даже когда A&M закрыто.</p><button id="enablePush" class="btn" type="button">Включить уведомления</button><p id="pushStatus" class="hint" aria-live="polite"></p></div>
  <div class="panel data-tools-panel"><h3>Данные приложения</h3><p class="hint">JSON-копия сохраняет записи и настройки. Фото и видео остаются отдельно в облачном альбоме.</p><div class="row"><button id="exportData" class="btn secondary">Экспорт данных</button><button id="clearData" class="btn danger">Сбросить кэш</button></div></div>
+ <div class="panel"><h3>Аккаунт</h3><p class="hint">Завершить сеанс на этом устройстве.</p><button id="settingsSignOut" class="btn secondary" type="button">Выйти из аккаунта</button></div>
  <div class="panel"><h3>Важно о приватности</h3><p class="muted">Записи и настройки синхронизируются через аккаунты A&M. Фото и видео хранятся отдельно в закрытом облачном альбоме. Не передавайте пароль и коды приглашения другим людям.</p></div>
 </section>
 <div class="footer">Сделано для Мухаммада Али и Адеми · A&M ♡</div>
@@ -1038,10 +1040,9 @@ async function activateSession(session){
     const nameEl=document.querySelector('.hero h1');
     if(nameEl)nameEl.innerHTML=(currentDisplayName==='Мухаммад Али'?'Мухаммад Али':'Адеми')+' <span>♡</span><br>'+(currentDisplayName==='Мухаммад Али'?'Адеми':'Мухаммад Али');
     document.querySelector('.avatar').textContent=currentDisplayName==='Мухаммад Али'?'МА':'А';
-    let signOut=document.querySelector('#amSignOut');
-    if(!signOut){
-      document.querySelector('.brand').insertAdjacentHTML('beforeend',' <button id="amSignOut" type="button" class="btn secondary" style="padding:5px 9px;margin-left:8px;font-size:11px">Выйти</button>');
-      signOut=document.querySelector('#amSignOut');
+    const signOut=document.querySelector('#settingsSignOut');
+    if(signOut&&!signOut.dataset.bound){
+      signOut.dataset.bound='1';
       signOut.onclick=async()=>{signOut.disabled=true;try{await cloudWriteQueue.catch(()=>{});await sb.auth.signOut();location.reload()}catch(error){signOut.disabled=false;alert('Не удалось безопасно выйти: '+error.message)}};
     }
     renderAll();
@@ -1090,7 +1091,7 @@ sb.auth.onAuthStateChange((event,session)=>{
 });
 const $=s=>document.querySelector(s);
 const KEY='am_our_world_v1';
-const defaults={startDate:'',messages:[],notes:[],dates:[],photos:[],stickers:[],profiles:{}};
+const defaults={startDate:'',messages:[],notes:[],dates:[],photos:[],stickers:[],gifs:[],profiles:{}};
 let data={...defaults};
 try{const stored=localStorage.getItem(KEY);if(stored){const parsed=JSON.parse(stored);if(parsed&&typeof parsed==='object')data={...defaults,...parsed}}}catch(error){console.warn('Не удалось прочитать локальные данные A&M:',error)}
 let cloudWriteQueue=Promise.resolve(),lastLocalEditAt=0,remoteRefreshTimer=null,realtimeChannel=null,applyingRemote=false;
@@ -1278,6 +1279,9 @@ function renderChat(options={}){
   const reactionBar='<div class="chat-reaction-list">'+reactions+'</div><button type="button" class="chat-react-open" data-reaction-open="'+index+'" aria-label="Добавить реакцию">☺</button><div class="chat-reaction-menu" hidden>'+['❤️','😂','😍','😮','😢','🔥','👍'].map(emoji=>'<button type="button" data-reaction-index="'+index+'" data-reaction-emoji="'+emoji+'" aria-label="Реакция '+emoji+'">'+emoji+'</button>').join('')+'</div>';
   if(m.kind==='sticker'&&m.stickerPath){
    return separator+'<div class="chat-row sticker-row '+(own?'is-mine':'is-theirs')+'" data-chat-message="'+index+'"><div class="message"><img class="chat-sticker" data-sticker-path="'+esc(m.stickerPath)+'" alt="Стикер" width="112" height="112">'+reactionBar+'</div></div>';
+  }
+  if(m.kind==='gif'&&m.stickerPath){
+   return separator+'<div class="chat-row sticker-row '+(own?'is-mine':'is-theirs')+'" data-chat-message="'+index+'"><div class="message"><img class="chat-sticker" data-sticker-path="'+esc(m.stickerPath)+'" alt="GIF" width="160" height="160">'+reactionBar+'</div></div>';
   }
   if(m.kind==='chat-media'&&m.storagePath){
    const isVideo=m.mediaType==='video';
@@ -1507,15 +1511,16 @@ $('#stickerPickerBtn').addEventListener('click',e=>{e.preventDefault();e.stopPro
 $('#stickerPickerBtn').addEventListener('pointerup',e=>{e.preventDefault();e.stopPropagation()});
 document.querySelectorAll('[data-sticker-tab]').forEach(b=>b.addEventListener('click',()=>{stickerActiveTab=b.dataset.stickerTab;renderStickerTray()}));
 $('#stickerNewPack').addEventListener('click',()=>{
+ if(stickerActiveTab!=='stickers')return;
  const name=prompt('Название нового набора стикеров:');if(!name||!name.trim())return;
  const pack={id:'pack-'+Date.now().toString(36),name:name.trim().slice(0,32),stickers:[]};
- data.stickerPacks.push(pack);stickerActivePack=pack.id;stickerActiveTab='stickers';save();renderStickerTray();
+ data.stickerPacks.push(pack);stickerActivePack=pack.id;save();renderStickerTray();
 });
-$('#stickerAddBtn').addEventListener('click',()=>$('#stickerFile').click());
-$('#stickerAddInTray').addEventListener('click',()=>$('#stickerFile').click());
+$('#stickerAddBtn').addEventListener('click',()=>{stickerActiveTab='stickers';renderStickerTray();$('#stickerFile').click()});
+$('#stickerAddInTray').addEventListener('click',()=>{if(stickerActiveTab==='gif')$('#gifFile').click();else if(stickerActiveTab==='stickers')$('#stickerFile').click()});
 $('#stickerFile').addEventListener('change',async e=>{
  const file=e.target.files?.[0];e.target.value='';if(!file)return;
- if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){alert('Выбери PNG, JPG, WebP или GIF.');return}
+ if(!/^image\\/(png|jpeg|webp)$/.test(file.type)){alert('Для стикеров выбери PNG, JPG или WebP. GIF добавляется только во вкладке GIF.');return}
  if(file.size>5*1024*1024){alert('Стикер должен быть не больше 5 МБ.');return}
  try{
   const path=await uploadCloudMedia(file,'sticker');
@@ -1523,9 +1528,30 @@ $('#stickerFile').addEventListener('change',async e=>{
   const pack=data.stickerPacks.find(p=>p.id===stickerActivePack)||data.stickerPacks[0];
   if(!pack.stickers.some(x=>x.path===path))pack.stickers.push(sticker);
   data.stickers=[...data.stickerPacks.flatMap(p=>p.stickers||[])];
-  save();stickerActiveTab=file.type==='image/gif'?'gif':'stickers';renderStickerTray();
+  save();stickerActiveTab='stickers';renderStickerTray();
  }catch(error){alert('Не удалось добавить стикер: '+error.message)}
 });
+$('#gifFile').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];e.target.value='';if(!file)return;
+ if(file.type!=='image/gif'){alert('Во вкладке GIF можно добавлять только файлы GIF.');return}
+ if(file.size>15*1024*1024){alert('GIF должен быть не больше 15 МБ.');return}
+ try{
+  const path=await uploadCloudMedia(file,'sticker');
+  const gif={path,name:file.name,added:Date.now(),mime:'image/gif'};
+  data.gifs=Array.isArray(data.gifs)?data.gifs:[];
+  if(!data.gifs.some(x=>x.path===path))data.gifs.push(gif);
+  save();stickerActiveTab='gif';renderStickerTray();
+ }catch(error){alert('Не удалось добавить GIF: '+error.message)}
+});
+async function sendGif(gif){
+ if(!currentUser||!cloudReady)return;
+ const message={kind:'gif',stickerPath:gif.path,author:currentDisplayName||'Участник A&M',time:Date.now()};
+ data.messages=Array.isArray(data.messages)?data.messages:[];data.messages.push(message);
+ data.gifRecent=[gif.path,...(data.gifRecent||[]).filter(x=>x!==gif.path)].slice(0,30);
+ toggleStickerTray(false);save();renderChat({forceBottom:true});scrollChatToLatest();
+ try{await cloudWriteQueue;sendAMPush('Отправил(а) GIF')}
+ catch(error){data.messages=data.messages.filter(m=>m!==message);save();alert('GIF пока не удалось отправить. Проверь интернет и попробуй ещё раз.')}
+}
 let stickerSendInProgress=false;
 async function sendSticker(sticker){
  if(stickerSendInProgress||!currentUser||!cloudReady)return;
@@ -1575,37 +1601,48 @@ async function renderStickerTray(){
  const tray=$('#stickerTray'),content=$('#stickerPanelContent'),packs=$('#stickerPackList');if(!tray||!content||!packs)return;
  ensureStickerPacks();
  document.querySelectorAll('[data-sticker-tab]').forEach(b=>b.classList.toggle('active',b.dataset.stickerTab===stickerActiveTab));
- const selected=data.stickerPacks.find(p=>p.id===stickerActivePack);
- packs.innerHTML='';
- const filters=[{id:'all',name:'Все'},{id:'favorites',name:'★ Избранное'},{id:'recent',name:'Недавние'},...data.stickerPacks.map(p=>({id:p.id,name:p.name}))];
- filters.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='sticker-pack-chip'+(stickerActivePack===p.id?' active':'');b.textContent=p.name;b.onclick=()=>{stickerActivePack=p.id;renderStickerTray()};packs.appendChild(b)});
- content.innerHTML='';
+ const toolbar=$('#stickerToolbar'),footer=$('#stickerPanelFooter'),add=$('#stickerAddInTray'),newPack=$('#stickerNewPack');
+ packs.innerHTML='';content.innerHTML='';
  if(stickerActiveTab==='emoji'){
+  toolbar.hidden=true;footer.hidden=true;
   $('#stickerPanelHint').textContent='Выбери эмодзи, чтобы отправить';
   const grid=document.createElement('div');grid.className='sticker-emoji-grid';
   stickerEmojiSet.forEach(emoji=>{const b=document.createElement('button');b.type='button';b.className='sticker-emoji';b.textContent=emoji;b.onclick=()=>sendEmoji(emoji);grid.appendChild(b)});
   content.appendChild(grid);return;
  }
- let stickers=[];
- if(stickerActiveTab==='gif')stickers=data.stickers.filter(x=>x.mime==='image/gif'||/\.gif$/i.test(x.name||''));
- else if(stickerActivePack==='favorites')stickers=data.stickers.filter(x=>(data.stickerFavorites||[]).includes(x.path));
- else if(stickerActivePack==='recent')stickers=(data.stickerRecent||[]).map(path=>data.stickers.find(x=>x.path===path)).filter(Boolean);
- else if(stickerActivePack==='all')stickers=data.stickers.slice();
- else stickers=(selected?.stickers||[]).slice();
- if(stickerActiveTab==='gif')$('#stickerPanelHint').textContent='GIF из ваших наборов';
- else $('#stickerPanelHint').textContent='Нажми, чтобы отправить · удерживай для просмотра';
- if(!stickers.length){content.innerHTML='<div class="sticker-empty">'+(stickerActiveTab==='gif'?'Здесь появятся добавленные GIF. Нажми ＋, чтобы загрузить GIF.':'Пока пусто. Нажми ＋, чтобы добавить стикеры в набор.')+'</div>';return}
- for(const sticker of stickers.slice().reverse()){
+ toolbar.hidden=false;footer.hidden=false;
+ const isGifTab=stickerActiveTab==='gif';
+ newPack.hidden=isGifTab;
+ add.textContent=isGifTab?'＋ Добавить GIF':'＋ Добавить стикер';
+ let items=[];
+ if(isGifTab){
+  const gifs=Array.isArray(data.gifs)?data.gifs:[];
+  const favorites=Array.isArray(data.gifFavorites)?data.gifFavorites:[];
+  const recent=Array.isArray(data.gifRecent)?data.gifRecent:[];
+  const filters=[{id:'all',name:'Все GIF'},{id:'favorites',name:'★ Избранное'},{id:'recent',name:'Недавние'}];
+  filters.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='sticker-pack-chip'+(stickerActivePack===p.id?' active':'');b.textContent=p.name;b.onclick=()=>{stickerActivePack=p.id;renderStickerTray()};packs.appendChild(b)});
+  items=stickerActivePack==='favorites'?gifs.filter(x=>favorites.includes(x.path)):stickerActivePack==='recent'?recent.map(path=>gifs.find(x=>x.path===path)).filter(Boolean):gifs.slice();
+  $('#stickerPanelHint').textContent='Выбери GIF, чтобы отправить';
+ }else{
+  const selected=data.stickerPacks.find(p=>p.id===stickerActivePack);
+  const filters=[{id:'all',name:'Все'},{id:'favorites',name:'★ Избранное'},{id:'recent',name:'Недавние'},...data.stickerPacks.map(p=>({id:p.id,name:p.name}))];
+  filters.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='sticker-pack-chip'+(stickerActivePack===p.id?' active':'');b.textContent=p.name;b.onclick=()=>{stickerActivePack=p.id;renderStickerTray()};packs.appendChild(b)});
+  items=stickerActivePack==='favorites'?data.stickers.filter(x=>(data.stickerFavorites||[]).includes(x.path)):stickerActivePack==='recent'?(data.stickerRecent||[]).map(path=>data.stickers.find(x=>x.path===path)).filter(Boolean):stickerActivePack==='all'?data.stickers.slice():(selected?.stickers||[]).slice();
+  $('#stickerPanelHint').textContent='Нажми, чтобы отправить · удерживай для просмотра';
+ }
+ if(!items.length){content.innerHTML='<div class="sticker-empty">'+(isGifTab?'Здесь пока нет GIF. Нажми «Добавить GIF».':'Пока пусто. Нажми «Добавить стикер», чтобы загрузить стикер.')+'</div>';return}
+ for(const item of items.slice().reverse()){
   try{
-   const url=await signedStickerUrl(sticker.path),b=document.createElement('button');b.type='button';b.className='sticker-choice';b.title=sticker.name||'Стикер';
-   const img=document.createElement('img');img.src=url;img.alt=sticker.name||'Стикер';b.appendChild(img);
-   if((data.stickerFavorites||[]).includes(sticker.path)){const mark=document.createElement('span');mark.className='sticker-fav-mark';mark.textContent='★';b.appendChild(mark)}
+   const url=await signedStickerUrl(item.path),b=document.createElement('button');b.type='button';b.className='sticker-choice';b.title=item.name||(isGifTab?'GIF':'Стикер');
+   const img=document.createElement('img');img.src=url;img.alt=item.name||(isGifTab?'GIF':'Стикер');b.appendChild(img);
+   const favList=isGifTab?(data.gifFavorites||[]):(data.stickerFavorites||[]);
+   if(favList.includes(item.path)){const mark=document.createElement('span');mark.className='sticker-fav-mark';mark.textContent='★';b.appendChild(mark)}
    let holdTimer=null,held=false;
-   b.addEventListener('pointerdown',()=>{held=false;holdTimer=setTimeout(()=>{held=true;showStickerPreview(sticker,url)},420)});
+   b.addEventListener('pointerdown',()=>{held=false;holdTimer=setTimeout(()=>{held=true;showStickerPreview(item,url)},420)});
    ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(holdTimer)));
-   b.addEventListener('click',()=>{if(held){held=false;return}sendSticker(sticker)});
+   b.addEventListener('click',()=>{if(held){held=false;return}if(isGifTab)sendGif(item);else sendSticker(item)});
    content.appendChild(b);
-  }catch(error){console.warn('Sticker preview:',error.message)}
+  }catch(error){console.warn('Sticker/GIF preview:',error.message)}
  }
 }
 $('#chatMediaBtn').addEventListener('click',()=>$('#chatMediaInput').click());
