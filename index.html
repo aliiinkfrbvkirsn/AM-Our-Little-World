@@ -1178,11 +1178,13 @@ async function renderProfileChatMedia(){
  for(const item of items){
   const cell=document.createElement('button');cell.type='button';cell.className='profile-media-cell';
   const isVideo=item.mediaType==='video';
-  const el=document.createElement('img');el.alt=isVideo?'Видео из чата':'Фото из чата';el.loading='lazy';
+  const el=document.createElement(isVideo?'video':'img');
+  el.alt=isVideo?'Видео из чата':'Фото из чата';el.loading='lazy';
+  if(isVideo){el.muted=true;el.playsInline=true;el.preload='metadata'}
   try{el.src=await signedStickerUrl(item.storagePath)}catch(e){el.alt='Файл недоступен'}
   cell.appendChild(el);
   if(isVideo){const play=document.createElement('span');play.className='media-play';play.textContent='▶';cell.appendChild(play)}
-  cell.addEventListener('click',()=>{if(isVideo){const url=el.src;if(url)window.open(url,'_blank','noopener')}else if(el.src)window.open(el.src,'_blank','noopener')});
+  cell.addEventListener('click',()=>{const url=el.currentSrc||el.src;if(url)window.open(url,'_blank','noopener')});
   grid.appendChild(cell);
  }
 }
