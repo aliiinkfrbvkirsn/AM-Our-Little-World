@@ -695,6 +695,19 @@ body.keyboard-open #chat.active .chat-composer{bottom:0!important}
 #chat.active #chatlog{padding-bottom:84px!important;scroll-padding-bottom:84px!important}
 body.keyboard-open #chat.active{bottom:0!important}
 body.keyboard-open #chat.active .chat-composer{bottom:0!important}
+
+/* FINAL COMPOSER POSITION: sit immediately above the fixed bottom navigation. */
+#chat.active{bottom:66px!important}
+#chat.active .chat-composer{
+ bottom:66px!important;
+ transform:translateY(0)!important;
+}
+#chat.active #chatlog{
+ padding-bottom:76px!important;
+ scroll-padding-bottom:76px!important;
+}
+body.keyboard-open #chat.active{bottom:0!important}
+body.keyboard-open #chat.active .chat-composer{bottom:0!important}
 </style>
 </head>
 <body>
