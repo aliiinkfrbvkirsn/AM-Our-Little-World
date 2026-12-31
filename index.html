@@ -411,6 +411,23 @@ body.keyboard-open .nav{display:none!important}
  border-bottom:1px solid #ffffff12!important;
 }
 .sticker-toolbar[hidden],.sticker-panel-footer[hidden]{display:none!important}
+
+/* Telegram-like full-screen shared media viewer */
+#amGalleryViewer{position:fixed;inset:0;z-index:1000;display:none;flex-direction:column;background:#050507;color:#fff;touch-action:pan-y}
+#amGalleryViewer.open{display:flex}
+#amGalleryViewer .am-viewer-top{height:66px;flex-shrink:0;display:flex;align-items:center;gap:12px;padding:env(safe-area-inset-top) 14px 0;background:linear-gradient(#0009,transparent)}
+#amGalleryViewer .am-viewer-close,#amGalleryViewer .am-viewer-arrow{border:0;background:#25252bd9;color:#fff;border-radius:50%;width:44px;height:44px;font-size:26px;display:grid;place-items:center}
+#amGalleryViewer .am-viewer-meta{min-width:0;flex:1;text-align:center;line-height:1.35}
+#amGalleryViewer .am-viewer-date{font-size:14px;font-weight:650}
+#amGalleryViewer .am-viewer-count{font-size:12px;color:#b8b8c0}
+#amGalleryViewer .am-viewer-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#amGalleryViewer .am-viewer-stage img,#amGalleryViewer .am-viewer-stage video{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+#amGalleryViewer .am-viewer-stage video{width:100%;height:100%;object-fit:contain}
+#amGalleryViewer .am-viewer-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;opacity:.78}
+#amGalleryViewer .am-viewer-prev{left:10px}#amGalleryViewer .am-viewer-next{right:10px}
+#amGalleryViewer .am-viewer-bottom{flex-shrink:0;min-height:54px;padding:10px 18px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;color:#c9c7d0;font-size:12px;background:linear-gradient(transparent,#0008)}
+#amGalleryViewer .am-viewer-title{max-width:85%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:520px){#amGalleryViewer .am-viewer-top{height:64px}#amGalleryViewer .am-viewer-arrow{width:38px;height:38px;font-size:21px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -1387,6 +1404,51 @@ function galleryToolbar(which,items){
  make('Удалить выбранное ('+selected.size+')','danger',()=>deleteGalleryItems(which,manageable), 'bulk-delete');
  make('Отмена','',()=>{galleryModes[which]=false;selected.clear();renderPhotos()});
 }
+let galleryViewerItems=[],galleryViewerIndex=0,galleryViewerTouchX=null;
+function galleryDateLabel(value){
+ if(!value)return 'Дата неизвестна';
+ const date=new Date(value);
+ if(Number.isNaN(date.getTime()))return 'Дата неизвестна';
+ return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(date);
+}
+function ensureGalleryViewer(){
+ let root=document.querySelector('#amGalleryViewer');if(root)return root;
+ root=document.createElement('div');root.id='amGalleryViewer';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Просмотр фото и видео');
+ root.innerHTML='<div class="am-viewer-top"><button type="button" class="am-viewer-close" aria-label="Закрыть">‹</button><div class="am-viewer-meta"><div class="am-viewer-date"></div><div class="am-viewer-count"></div></div><div style="width:44px"></div></div><div class="am-viewer-stage"></div><div class="am-viewer-bottom"><span class="am-viewer-title"></span></div>';
+ document.body.appendChild(root);
+ root.querySelector('.am-viewer-close').onclick=closeGalleryViewer;
+ root.addEventListener('click',e=>{if(e.target===root)closeGalleryViewer()});
+ root.addEventListener('touchstart',e=>{galleryViewerTouchX=e.changedTouches?.[0]?.clientX??null},{passive:true});
+ root.addEventListener('touchend',e=>{if(galleryViewerTouchX===null)return;const dx=(e.changedTouches?.[0]?.clientX??galleryViewerTouchX)-galleryViewerTouchX;galleryViewerTouchX=null;if(Math.abs(dx)>55){showGalleryViewerIndex(galleryViewerIndex+(dx<0?1:-1))}},{passive:true});
+ return root;
+}
+function showGalleryViewerIndex(index){
+ if(!galleryViewerItems.length)return;
+ galleryViewerIndex=(index+galleryViewerItems.length)%galleryViewerItems.length;
+ const root=ensureGalleryViewer(),entry=galleryViewerItems[galleryViewerIndex],stage=root.querySelector('.am-viewer-stage');
+ stage.innerHTML='';
+ const media=document.createElement(entry.item.item_type==='video'?'video':'img');
+ media.src=entry.url;
+ if(entry.item.item_type==='video'){media.controls=true;media.playsInline=true;media.preload='metadata'}else{media.alt=entry.item.title||'Фото из общего альбома';media.draggable=false}
+ stage.appendChild(media);
+ root.querySelector('.am-viewer-date').textContent=galleryDateLabel(entry.item.created_at);
+ root.querySelector('.am-viewer-count').textContent=(galleryViewerIndex+1)+' из '+galleryViewerItems.length;
+ root.querySelector('.am-viewer-title').textContent=entry.item.title||'';
+ let prev=root.querySelector('.am-viewer-prev'),next=root.querySelector('.am-viewer-next');
+ if(!prev){prev=document.createElement('button');prev.type='button';prev.className='am-viewer-arrow am-viewer-prev';prev.textContent='‹';prev.setAttribute('aria-label','Предыдущее фото');prev.onclick=()=>showGalleryViewerIndex(galleryViewerIndex-1);root.querySelector('.am-viewer-stage').appendChild(prev)}
+ if(!next){next=document.createElement('button');next.type='button';next.className='am-viewer-arrow am-viewer-next';next.textContent='›';next.setAttribute('aria-label','Следующее фото');next.onclick=()=>showGalleryViewerIndex(galleryViewerIndex+1);root.querySelector('.am-viewer-stage').appendChild(next)}
+ prev.hidden=galleryViewerItems.length<2;next.hidden=galleryViewerItems.length<2;
+}
+function openGalleryViewer(itemId){
+ const index=galleryViewerItems.findIndex(x=>String(x.item.id)===String(itemId));if(index<0)return;
+ const root=ensureGalleryViewer();root.classList.add('open');document.body.style.overflow='hidden';showGalleryViewerIndex(index);
+}
+function closeGalleryViewer(){
+ const root=document.querySelector('#amGalleryViewer');if(!root)return;
+ const video=root.querySelector('video');if(video){video.pause();video.removeAttribute('src');video.load()}
+ root.classList.remove('open');document.body.style.overflow='';
+}
+document.addEventListener('keydown',e=>{const root=document.querySelector('#amGalleryViewer');if(!root?.classList.contains('open'))return;if(e.key==='Escape')closeGalleryViewer();else if(e.key==='ArrowLeft')showGalleryViewerIndex(galleryViewerIndex-1);else if(e.key==='ArrowRight')showGalleryViewerIndex(galleryViewerIndex+1)});
 function appendGalleryCard(grid,item,url,which,kind,categoryText=''){
  const canManage=!!currentUser&&item.created_by===currentUser.id;
  const card=document.createElement('div');card.dataset.itemId=String(item.id);card.className='media-card'+(galleryModes[which]?' select-mode':'')+(gallerySelections[which].has(String(item.id))?' is-selected':'');
@@ -1404,6 +1466,10 @@ function appendGalleryCard(grid,item,url,which,kind,categoryText=''){
  }else if(!canManage){
   const note=document.createElement('div');note.className='hint';note.style.padding='7px 9px';note.textContent='Добавлено другим участником';card.appendChild(note);
  }
+ if(!galleryModes[which])card.addEventListener('click',event=>{
+  if(event.target.closest('.media-delete'))return;
+  openGalleryViewer(item.id);
+ });
  grid.appendChild(card);
 }
 async function deleteGalleryItems(which,visibleItems,single=false){
@@ -1431,7 +1497,8 @@ async function renderPhotos(){
   const count=$('#photoResultsCount');if(count)count.textContent='Показано: '+visible.length+' из '+rows.length;
   if(!visible.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1">'+(rows.length?'По вашему запросу ничего не найдено.':'Ваши общие фото и видео появятся здесь 📷🎬')+'</div>';return}
   const urls=await Promise.all(visible.map(async item=>{const {data,error}=await sb.storage.from('couple-media').createSignedUrl(item.storage_path,3600);return error?null:{item,url:data.signedUrl}}));
-  urls.filter(Boolean).forEach(x=>appendGalleryCard(grid,x.item,x.url,'photos',x.item.item_type));
+  galleryViewerItems=urls.filter(Boolean);
+  galleryViewerItems.forEach(x=>appendGalleryCard(grid,x.item,x.url,'photos',x.item.item_type));
  }catch(err){grid.innerHTML='<div class="empty" style="grid-column:1/-1">Не удалось загрузить облачный альбом: '+esc(err.message)+'</div>'}
 }
 async function uploadCloudMedia(file,kind){
