@@ -399,7 +399,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:poi
    </div>
    <div class="sticker-toolbar"><div id="stickerPackList" class="sticker-pack-list"></div><button type="button" id="stickerNewPack" class="sticker-tool-btn">＋ Набор</button></div>
    <div id="stickerPanelContent" class="sticker-panel-content"></div>
-   <div class="sticker-panel-footer"><span id="stickerPanelHint">Нажми на стикер, чтобы отправить</span><button type="button" id="stickerAddBtn" class="sticker-tool-btn">＋ Добавить</button></div>
+   <div class="sticker-panel-footer"><span id="stickerPanelHint">Нажми на стикер, чтобы отправить</span><button type="button" id="stickerAddInTray" class="sticker-tool-btn">＋ Добавить</button></div>
    <div id="stickerPreview" class="sticker-preview" hidden></div>
   </div>
   <div id="chatlog" class="chatlog" role="log" aria-live="polite" aria-relevant="additions text"></div>
@@ -818,6 +818,7 @@ $('#stickerNewPack').addEventListener('click',()=>{
  data.stickerPacks.push(pack);stickerActivePack=pack.id;stickerActiveTab='stickers';save();renderStickerTray();
 });
 $('#stickerAddBtn').addEventListener('click',()=>$('#stickerFile').click());
+$('#stickerAddInTray').addEventListener('click',()=>$('#stickerFile').click());
 $('#stickerFile').addEventListener('change',async e=>{
  const file=e.target.files?.[0];e.target.value='';if(!file)return;
  if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){alert('Выбери PNG, JPG, WebP или GIF.');return}
