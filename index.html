@@ -678,6 +678,9 @@ body.keyboard-open .nav{display:none!important}
  overflow-y:auto!important;overscroll-behavior:contain!important;padding:10px!important;
 }
 body.keyboard-open #chat.active #stickerTray{bottom:calc(62px + env(safe-area-inset-bottom) + 8px)!important;height:min(42vh,340px)!important}
+/* Align composer exactly to the real rendered navigation height. */
+#chat.active .chat-composer{bottom:var(--am-chat-nav-offset,66px)!important}
+body.keyboard-open #chat.active .chat-composer{bottom:0!important}
 </style>
 </head>
 <body>
@@ -1440,5 +1443,23 @@ async function sendAMPush(message){
  }catch(error){console.warn('A&M push:',error)}
 }
 
+</script>
+<script>
+(function(){
+ function syncAMChatComposer(){
+  var nav=document.querySelector('.nav');
+  if(!nav)return;
+  var h=nav.getBoundingClientRect().height;
+  if(h>0)document.documentElement.style.setProperty('--am-chat-nav-offset',h+'px');
+ }
+ syncAMChatComposer();
+ window.addEventListener('resize',syncAMChatComposer,{passive:true});
+ window.addEventListener('orientationchange',syncAMChatComposer,{passive:true});
+ if('ResizeObserver' in window){
+  var nav=document.querySelector('.nav');
+  if(nav){var ro=new ResizeObserver(syncAMChatComposer);ro.observe(nav);}
+ }
+ document.addEventListener('visibilitychange',syncAMChatComposer);
+})();
 </script>
 </body></html>
