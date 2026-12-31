@@ -273,7 +273,32 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:poi
 .sticker-open,.sticker-add{flex:0 0 42px;width:42px;height:42px;border-radius:50%;border:1px solid #ffffff18;background:#292338;color:#ffd2e5;font-size:23px;display:grid;place-items:center}
 .sticker-add{font-size:25px;color:#d7c4ff}.sticker-tray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:12px;background:#171422;border-bottom:1px solid #ffffff12;max-height:190px;overflow:auto}
 .sticker-tray[hidden]{display:none}.sticker-choice{aspect-ratio:1;border:1px solid #ffffff18;border-radius:13px;background:#262136;padding:5px;min-width:0}.sticker-choice img{width:100%;height:100%;object-fit:contain}.sticker-empty{grid-column:1/-1;text-align:center;color:var(--muted);font-size:12px;padding:12px}
-.chat-row.sticker-row{width:100%;background:transparent;border:0;box-shadow:none;padding:2px 0;display:flex}.chat-row.sticker-row.is-mine{justify-content:flex-end}.chat-row.sticker-row.is-theirs{justify-content:flex-start}.chat-row.sticker-row .message{display:contents!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;min-width:0!important;width:auto!important;max-width:none!important}.chat-row.sticker-row .chat-author,.chat-row.sticker-row .chat-time{display:none!important}.chat-sticker{display:block;width:min(220px,58vw);height:220px;max-height:32vh;object-fit:contain;border:0;border-radius:0;background:transparent;filter:drop-shadow(0 5px 9px #0003)}.sticker-tray{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;background:#171422}.sticker-choice{aspect-ratio:1;border:0;border-radius:12px;background:transparent;padding:3px;min-width:0}.sticker-choice:active{background:#ffffff12}.sticker-choice img{width:100%;height:100%;object-fit:contain}
+.chat-row.sticker-row{width:100%;background:transparent;border:0;box-shadow:none;padding:2px 0;display:flex}.chat-row.sticker-row.is-mine{justify-content:flex-end}.chat-row.sticker-row.is-theirs{justify-content:flex-start}.chat-row.sticker-row .message{display:contents!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;min-width:0!important;width:auto!important;max-width:none!important}.chat-row.sticker-row .chat-author,.chat-row.sticker-row .chat-time{display:none!important}.chat-sticker{display:block;width:min(220px,58vw);height:220px;max-height:32vh;object-fit:contain;border:0;border-radius:0;background:transparent;filter:drop-shadow(0 5px 9px #0003)}.sticker-tray{display:flex;flex-direction:column;gap:0;padding:0;background:linear-gradient(180deg,#1d1a2b,#151321);border:1px solid #ffffff14;border-radius:20px 20px 0 0;max-height:min(54vh,430px);overflow:hidden;box-shadow:0 -12px 38px #0004;animation:sticker-rise .2s ease}
+@keyframes sticker-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.sticker-tray[hidden]{display:none!important}.sticker-tabs{display:flex;gap:5px;padding:9px 10px 7px;border-bottom:1px solid #ffffff12}
+.sticker-tab{flex:1;border:0;border-radius:11px;padding:9px 5px;background:transparent;color:#aaa3bc;font-size:12px;font-weight:750}
+.sticker-tab.active{background:#423047;color:#ffc0d9;box-shadow:inset 0 1px #ffffff18}
+.sticker-toolbar{display:flex;align-items:center;gap:7px;padding:8px 10px;border-bottom:1px solid #ffffff0d;min-height:46px}
+.sticker-pack-list{display:flex;align-items:center;gap:6px;overflow:auto;flex:1;scrollbar-width:none}.sticker-pack-list::-webkit-scrollbar{display:none}
+.sticker-pack-chip{white-space:nowrap;border:1px solid #ffffff13;border-radius:99px;background:#252136;color:#c9c1d8;padding:6px 10px;font-size:11px}
+.sticker-pack-chip.active{background:#53354d;border-color:#e58ab8;color:#ffd4e5}
+.sticker-tool-btn{flex:0 0 auto;border:1px solid #ffffff18;border-radius:10px;background:#30283e;color:#f3c5dc;padding:7px 10px;font-size:11px;font-weight:750}
+.sticker-panel-content{overflow:auto;overscroll-behavior:contain;min-height:115px;max-height:calc(min(54vh,430px) - 125px);padding:10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;align-content:start}
+.sticker-choice{position:relative;aspect-ratio:1;border:0;border-radius:13px;background:transparent;padding:4px;min-width:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.sticker-choice:active{background:#ffffff12}.sticker-choice img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.sticker-choice .sticker-fav-mark{position:absolute;right:3px;top:1px;color:#ffb3d2;font-size:12px;text-shadow:0 2px 5px #000}
+.sticker-emoji-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+.sticker-emoji{border:0;background:transparent;border-radius:9px;font-size:25px;aspect-ratio:1}
+.sticker-empty{grid-column:1/-1;text-align:center;color:var(--muted);font-size:12px;padding:24px 12px}
+.sticker-panel-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #ffffff12;color:#938ba4;font-size:10px}
+.sticker-preview{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;background:#090811ed;backdrop-filter:blur(12px)}
+.sticker-preview[hidden]{display:none!important}.sticker-preview img{width:min(65vw,240px);height:min(30vh,240px);object-fit:contain;filter:drop-shadow(0 12px 25px #0008)}
+.sticker-preview-name{font-size:13px;color:#eee5f5}.sticker-preview-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.sticker-preview-actions button{border:1px solid #ffffff22;border-radius:12px;background:#30283e;color:#fff;padding:10px 13px;font-size:12px;font-weight:700}
+.sticker-preview-actions .primary{background:linear-gradient(120deg,#ff9ac4,#b4a0ff);color:#24182b;border:0}
+.sticker-preview-close{position:absolute;right:12px;top:10px;border:0;background:#ffffff16;color:white;border-radius:50%;width:34px;height:34px;font-size:20px}
+@media(max-width:420px){.sticker-panel-content{grid-template-columns:repeat(4,minmax(0,1fr));padding:8px}.sticker-emoji-grid{grid-template-columns:repeat(8,minmax(0,1fr))}.sticker-tab{font-size:11px;padding:9px 2px}}
+@media(prefers-reduced-motion:reduce){.sticker-tray{animation:none}}
 @media(max-width:420px){.chatlog{height:30vh;min-height:180px;max-height:280px;padding:13px 9px 16px}.chat-row .message{max-width:86%}.chat-heading{padding:14px}.chat-composer{padding:10px}}
 @media(prefers-reduced-motion:reduce){.chat-send{transition:none}}
 </style>
@@ -366,7 +391,17 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:poi
  <button class="back" data-go="home">← На главную</button><div class="section-head"><h2>💬 Сообщения</h2><span class="pill">общее облако A&M</span></div>
  <div class="panel chat-panel">
   <div class="chat-heading"><div><b>Ваш диалог</b><small>Только вы вдвоём 💗</small></div><span class="chat-secure">A&M · PRIVATE</span></div>
-  <div id="stickerTray" class="sticker-tray" hidden></div>
+  <div id="stickerTray" class="sticker-tray" hidden>
+   <div class="sticker-tabs" role="tablist" aria-label="Панель вложений">
+    <button type="button" class="sticker-tab active" data-sticker-tab="emoji">☺ Эмодзи</button>
+    <button type="button" class="sticker-tab" data-sticker-tab="gif">GIF</button>
+    <button type="button" class="sticker-tab" data-sticker-tab="stickers">Стикеры</button>
+   </div>
+   <div class="sticker-toolbar"><div id="stickerPackList" class="sticker-pack-list"></div><button type="button" id="stickerNewPack" class="sticker-tool-btn">＋ Набор</button></div>
+   <div id="stickerPanelContent" class="sticker-panel-content"></div>
+   <div class="sticker-panel-footer"><span id="stickerPanelHint">Нажми на стикер, чтобы отправить</span><button type="button" id="stickerAddBtn" class="sticker-tool-btn">＋ Добавить</button></div>
+   <div id="stickerPreview" class="sticker-preview" hidden></div>
+  </div>
   <div id="chatlog" class="chatlog" role="log" aria-live="polite" aria-relevant="additions text"></div>
   <form id="chatForm" class="chat-composer"><button id="stickerPickerBtn" class="sticker-open" type="button" aria-label="Мои стикеры" title="Мои стикеры" aria-expanded="false">☺</button><input id="chatInput" class="field" aria-label="Сообщение" placeholder="Написать сообщение..." maxlength="500" autocomplete="off"><input id="stickerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden><button id="stickerAddBtn" class="sticker-add" type="button" aria-label="Добавить свой стикер" title="Добавить стикер">＋</button><button class="chat-send" type="submit" aria-label="Отправить сообщение">➤</button></form>
  </div>
@@ -755,23 +790,33 @@ $('#chatForm').addEventListener('submit',async e=>{
   alert('Сообщение не удалось сохранить в облаке. Проверь интернет и попробуй ещё раз.\n'+(error.message||''));
  }finally{button.disabled=false;input.focus({preventScroll:true})}
 });
+let stickerActiveTab='stickers',stickerActivePack='all',stickerHoldTimer=null,stickerHoldTriggered=false;
+const stickerEmojiSet='😀 😃 😄 😁 😆 😅 😂 🙂 🙃 😉 😊 😍 🥰 😘 😗 😙 😚 😋 😛 😜 🤪 🤗 🤭 🥹 😎 🤩 🥳 😏 😴 😭 😢 🥺 😤 😡 🤔 🙄 😇 🤝 🙌 👏 👍 👎 ❤️ 🩷 🧡 💛 💚 💙 💜 🖤 🤍 💔 💕 💞 💓 💗 💖 💘 💝 ✨ ⭐ 🌙 ☀️ 🌸 🌷 🥀 🦋 🐱 🐻 🐼 🐰 🐣 🍓 🍒 🍑 🍰 🎂 ☕'.split(' ');
+function ensureStickerPacks(){
+ data.stickers=Array.isArray(data.stickers)?data.stickers:[];
+ data.stickerPacks=Array.isArray(data.stickerPacks)?data.stickerPacks:[];
+ data.stickerFavorites=Array.isArray(data.stickerFavorites)?data.stickerFavorites:[];
+ data.stickerRecent=Array.isArray(data.stickerRecent)?data.stickerRecent:[];
+ if(!data.stickerPacks.length)data.stickerPacks=[{id:'default',name:'Мои стикеры',stickers:data.stickers.slice()}];
+ const known=new Set(data.stickerPacks.flatMap(p=>(p.stickers||[]).map(x=>x.path)));
+ data.stickers.forEach(x=>{if(x.path&&!known.has(x.path))data.stickerPacks[0].stickers.push(x)});
+ data.stickers=data.stickerPacks.flatMap(p=>p.stickers||[]).filter((x,i,a)=>a.findIndex(y=>y.path===x.path)===i);
+}
+ensureStickerPacks();
 function toggleStickerTray(forceOpen){
- const tray=document.getElementById('stickerTray');
- const button=document.getElementById('stickerPickerBtn');
- if(!tray||!button)return;
+ const tray=$('#stickerTray'),button=$('#stickerPickerBtn');if(!tray||!button)return;
  const open=typeof forceOpen==='boolean'?forceOpen:tray.hidden;
- tray.hidden=!open;
- tray.style.display=open?'grid':'none';
- button.setAttribute('aria-expanded',String(open));
+ tray.hidden=!open;button.setAttribute('aria-expanded',String(open));
  if(open)renderStickerTray();
 }
-document.getElementById('stickerPickerBtn').addEventListener('click',e=>{
- e.preventDefault();e.stopPropagation();toggleStickerTray();
+$('#stickerPickerBtn').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleStickerTray()});
+$('#stickerPickerBtn').addEventListener('pointerup',e=>{e.preventDefault();e.stopPropagation()});
+document.querySelectorAll('[data-sticker-tab]').forEach(b=>b.addEventListener('click',()=>{stickerActiveTab=b.dataset.stickerTab;renderStickerTray()}));
+$('#stickerNewPack').addEventListener('click',()=>{
+ const name=prompt('Название нового набора стикеров:');if(!name||!name.trim())return;
+ const pack={id:'pack-'+Date.now().toString(36),name:name.trim().slice(0,32),stickers:[]};
+ data.stickerPacks.push(pack);stickerActivePack=pack.id;stickerActiveTab='stickers';save();renderStickerTray();
 });
-document.getElementById('stickerPickerBtn').addEventListener('pointerup',e=>{
- e.preventDefault();e.stopPropagation();
-});
-
 $('#stickerAddBtn').addEventListener('click',()=>$('#stickerFile').click());
 $('#stickerFile').addEventListener('change',async e=>{
  const file=e.target.files?.[0];e.target.value='';if(!file)return;
@@ -779,19 +824,69 @@ $('#stickerFile').addEventListener('change',async e=>{
  if(file.size>5*1024*1024){alert('Стикер должен быть не больше 5 МБ.');return}
  try{
   const path=await uploadCloudMedia(file,'sticker');
-  const sticker={path,name:file.name,added:Date.now()};
-  data.stickers=[...(data.stickers||[]).filter(x=>x.path!==path),sticker];
-  data.messages.push({kind:'sticker',stickerPath:path,author:currentDisplayName||'Мухаммад Али',time:Date.now()});
-  save();$('#stickerTray').hidden=true;sendAMPush('Отправил(а) стикер');
- }catch(error){alert('Не удалось отправить стикер: '+error.message)}
+  const sticker={path,name:file.name,added:Date.now(),mime:file.type};
+  const pack=data.stickerPacks.find(p=>p.id===stickerActivePack)||data.stickerPacks[0];
+  if(!pack.stickers.some(x=>x.path===path))pack.stickers.push(sticker);
+  data.stickers=[...data.stickerPacks.flatMap(p=>p.stickers||[])];
+  save();stickerActiveTab=file.type==='image/gif'?'gif':'stickers';renderStickerTray();
+ }catch(error){alert('Не удалось добавить стикер: '+error.message)}
 });
+function sendSticker(sticker){
+ data.messages=data.messages||[];data.messages.push({kind:'sticker',stickerPath:sticker.path,author:currentDisplayName||'Мухаммад Али',time:Date.now()});
+ data.stickerRecent=[sticker.path,...(data.stickerRecent||[]).filter(x=>x!==sticker.path)].slice(0,30);
+ save();toggleStickerTray(false);sendAMPush('Отправил(а) стикер');
+}
+function sendEmoji(emoji){
+ data.messages=data.messages||[];data.messages.push({text:emoji,author:currentDisplayName||'Мухаммад Али',time:Date.now()});
+ save();toggleStickerTray(false);sendAMPush('Отправил(а) сообщение');
+}
+function showStickerPreview(sticker,url){
+ const root=$('#stickerPreview');if(!root)return;
+ root.hidden=false;root.innerHTML='';
+ const close=document.createElement('button');close.className='sticker-preview-close';close.type='button';close.textContent='×';close.onclick=()=>root.hidden=true;root.appendChild(close);
+ const img=document.createElement('img');img.src=url;img.alt=sticker.name||'Стикер';root.appendChild(img);
+ const name=document.createElement('div');name.className='sticker-preview-name';name.textContent=sticker.name||'Стикер';root.appendChild(name);
+ const actions=document.createElement('div');actions.className='sticker-preview-actions';
+ const send=document.createElement('button');send.className='primary';send.textContent='Отправить';send.onclick=()=>{root.hidden=true;sendSticker(sticker)};
+ const fav=document.createElement('button');const isFav=(data.stickerFavorites||[]).includes(sticker.path);fav.textContent=isFav?'Убрать из избранного':'Добавить в избранное';fav.onclick=()=>{data.stickerFavorites=isFav?data.stickerFavorites.filter(x=>x!==sticker.path):[...data.stickerFavorites,sticker.path];save();showStickerPreview(sticker,url)};
+ const remove=document.createElement('button');remove.textContent='Закрыть';remove.onclick=()=>root.hidden=true;
+ actions.append(send,fav,remove);root.appendChild(actions);
+}
 async function renderStickerTray(){
- const tray=$('#stickerTray');if(!tray)return;
- const stickers=data.stickers||[];
- if(!stickers.length){tray.innerHTML='<div class="sticker-empty">Здесь будут ваши стикеры. Нажмите ＋, чтобы добавить первый.</div>';return}
- tray.innerHTML='';
+ const tray=$('#stickerTray'),content=$('#stickerPanelContent'),packs=$('#stickerPackList');if(!tray||!content||!packs)return;
+ ensureStickerPacks();
+ document.querySelectorAll('[data-sticker-tab]').forEach(b=>b.classList.toggle('active',b.dataset.stickerTab===stickerActiveTab));
+ const selected=data.stickerPacks.find(p=>p.id===stickerActivePack);
+ packs.innerHTML='';
+ const filters=[{id:'all',name:'Все'},{id:'favorites',name:'★ Избранное'},{id:'recent',name:'Недавние'},...data.stickerPacks.map(p=>({id:p.id,name:p.name}))];
+ filters.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='sticker-pack-chip'+(stickerActivePack===p.id?' active':'');b.textContent=p.name;b.onclick=()=>{stickerActivePack=p.id;renderStickerTray()};packs.appendChild(b)});
+ content.innerHTML='';
+ if(stickerActiveTab==='emoji'){
+  $('#stickerPanelHint').textContent='Выбери эмодзи, чтобы отправить';
+  const grid=document.createElement('div');grid.className='sticker-emoji-grid';
+  stickerEmojiSet.forEach(emoji=>{const b=document.createElement('button');b.type='button';b.className='sticker-emoji';b.textContent=emoji;b.onclick=()=>sendEmoji(emoji);grid.appendChild(b)});
+  content.appendChild(grid);return;
+ }
+ let stickers=[];
+ if(stickerActiveTab==='gif')stickers=data.stickers.filter(x=>x.mime==='image/gif'||/\.gif$/i.test(x.name||''));
+ else if(stickerActivePack==='favorites')stickers=data.stickers.filter(x=>(data.stickerFavorites||[]).includes(x.path));
+ else if(stickerActivePack==='recent')stickers=(data.stickerRecent||[]).map(path=>data.stickers.find(x=>x.path===path)).filter(Boolean);
+ else if(stickerActivePack==='all')stickers=data.stickers.slice();
+ else stickers=(selected?.stickers||[]).slice();
+ if(stickerActiveTab==='gif')$('#stickerPanelHint').textContent='GIF из ваших наборов';
+ else $('#stickerPanelHint').textContent='Нажми, чтобы отправить · удерживай для просмотра';
+ if(!stickers.length){content.innerHTML='<div class="sticker-empty">'+(stickerActiveTab==='gif'?'Здесь появятся добавленные GIF. Нажми ＋, чтобы загрузить GIF.':'Пока пусто. Нажми ＋, чтобы добавить стикеры в набор.')+'</div>';return}
  for(const sticker of stickers.slice().reverse()){
-  try{const url=await signedStickerUrl(sticker.path);const b=document.createElement('button');b.type='button';b.className='sticker-choice';b.title=sticker.name||'Отправить стикер';const img=document.createElement('img');img.src=url;img.alt='Стикер';b.appendChild(img);b.addEventListener('click',()=>{data.messages.push({kind:'sticker',stickerPath:sticker.path,author:currentDisplayName||'Мухаммад Али',time:Date.now()});save();tray.hidden=true;sendAMPush('Отправил(а) стикер')});tray.appendChild(b)}catch(error){console.warn('Sticker preview:',error.message)}
+  try{
+   const url=await signedStickerUrl(sticker.path),b=document.createElement('button');b.type='button';b.className='sticker-choice';b.title=sticker.name||'Стикер';
+   const img=document.createElement('img');img.src=url;img.alt=sticker.name||'Стикер';b.appendChild(img);
+   if((data.stickerFavorites||[]).includes(sticker.path)){const mark=document.createElement('span');mark.className='sticker-fav-mark';mark.textContent='★';b.appendChild(mark)}
+   let holdTimer=null,held=false;
+   b.addEventListener('pointerdown',()=>{held=false;holdTimer=setTimeout(()=>{held=true;showStickerPreview(sticker,url)},420)});
+   ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(holdTimer)));
+   b.addEventListener('click',()=>{if(held){held=false;return}sendSticker(sticker)});
+   content.appendChild(b);
+  }catch(error){console.warn('Sticker preview:',error.message)}
  }
 }
 $('#noteForm').addEventListener('submit',e=>{e.preventDefault();data.notes.push({id:crypto.randomUUID(),text:$('#noteText').value.trim(),author:$('#noteAuthor').value.trim()||currentDisplayName||'Мухаммад Али',time:Date.now()});$('#noteText').value='';save()});
