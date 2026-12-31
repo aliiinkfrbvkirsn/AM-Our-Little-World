@@ -1064,6 +1064,19 @@ async function activateSession(session){
       return;
     }
     currentDisplayName=member.display_name;
+    if(currentDisplayName==='Адеми'){
+      authLoading.hidden=true;authGate.hidden=true;appRoot.hidden=true;
+      let paused=document.getElementById('amPausedScreen');
+      if(!paused){
+        paused=document.createElement('main');paused.id='amPausedScreen';
+        paused.style.cssText='position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;padding:28px;background:linear-gradient(145deg,#10131d,#211b2a);color:#f5f0f7;text-align:center;font-family:inherit;';
+        paused.innerHTML='<div style="max-width:420px"><div style="font-size:38px;margin-bottom:22px;color:#d9a8c8">A&amp;M</div><div style="font-size:23px;line-height:1.45;font-weight:600">Создание приложения временно приостановлено.</div></div>';
+        document.body.appendChild(paused);
+      }
+      paused.hidden=false;
+      return;
+    }
+    document.getElementById('amPausedScreen')?.remove();
     const partnerName=currentDisplayName==='Мухаммад Али'?'Адеми':'Мухаммад Али';
     const partnerNameEl=document.querySelector('#partnerName');if(partnerNameEl)partnerNameEl.textContent=partnerName;
     const partnerFullNameEl=document.querySelector('#partnerFullName');if(partnerFullNameEl)partnerFullNameEl.textContent=partnerName;
