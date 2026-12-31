@@ -362,6 +362,17 @@ body.keyboard-open .nav{display:none!important}
 
 /* Personal Telegram-style profiles */
 .profile-view{background:#101820;color:#f4f7fa;min-height:100dvh;padding-bottom:34px}.profile-cover{text-align:center;padding:30px 18px 22px;background:linear-gradient(180deg,#202c37,#17212b);margin:0 0 14px}.profile-photo{width:132px;height:132px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#344b5d,#1b2731);border:3px solid #526778;box-shadow:0 8px 30px #0005;font-size:48px;color:#d6e5f1}.profile-photo img{width:100%;height:100%;object-fit:cover}.profile-cover h1{font-size:27px;margin:0 0 6px}.profile-status{font-size:14px;color:#9eacb8}.profile-switch{display:flex;justify-content:center;gap:7px;margin-top:20px}.profile-switch button{border:1px solid #ffffff1a;border-radius:12px;padding:9px 13px;background:#202b36;color:#cbd5df}.profile-switch button.active{background:#526879;color:white}.profile-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:0 14px 18px}.profile-actions button{border:0;border-radius:15px;background:#202b36;color:#fff;padding:13px 3px;display:flex;flex-direction:column;align-items:center;gap:7px}.profile-actions button span{font-size:22px}.profile-actions button b{font-size:12px}.profile-info{margin:0 14px 16px;border-radius:18px;background:#202b36;padding:4px 16px}.profile-info-row{display:flex;flex-direction:column;gap:4px;padding:13px 0;border-bottom:1px solid #ffffff0c}.profile-info-row:last-child{border:0}.profile-info-row span,.profile-editor label{font-size:12px;color:#91a0ad}.profile-info-row b{font-size:15px;font-weight:500;overflow-wrap:anywhere}.profile-editor{margin:0 14px;background:#202b36;border-color:#ffffff16}.profile-editor label{display:block;margin:12px 0 6px}.profile-editor textarea{min-height:70px}.profile-edit-actions{margin-top:12px;flex-wrap:wrap}.profile-edit-actions>*{flex:1;min-width:125px}.profile-footnote{text-align:center;color:#91a0ad;font-size:12px;padding:22px 12px}
+.profile-chat-media{margin:0 14px 18px;padding:0 0 14px}
+.profile-chat-media h3{font-size:16px;margin:14px 4px 10px}
+.profile-media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.profile-media-cell{position:relative;aspect-ratio:1/1;overflow:hidden;background:#202b36;border:0;padding:0}
+.profile-media-cell img,.profile-media-cell video{width:100%;height:100%;object-fit:cover;display:block}
+.profile-media-cell .media-play{position:absolute;right:7px;bottom:6px;color:white;text-shadow:0 1px 5px #000;font-size:17px}
+.chat-media-message{display:block;max-width:min(260px,65vw);max-height:360px;object-fit:cover;border-radius:12px;margin:5px 0}
+.chat-media-video{width:min(260px,65vw);max-height:360px;border-radius:12px;background:#000;display:block;margin:5px 0}
+.chat-media-caption{font-size:14px;margin-top:5px;overflow-wrap:anywhere}
+.chat-attach{flex:0 0 42px;width:42px;height:42px;border:0;border-radius:50%;background:#263746;color:#d5e3ee;font-size:22px}
+
 \n.nav-profile-icon{display:inline-grid;place-items:center;width:19px;height:19px;border:1.5px solid currentColor;border-radius:50%;font-size:9px;line-height:1;vertical-align:middle}.nav button[data-go="profile"]{font-weight:750}.nav button[data-go="profile"].active{color:#ffc1da}\n
 .chat-heading-actions{display:flex;align-items:center;gap:10px}.chat-call-btn{width:42px;height:42px;flex:0 0 42px;border:1px solid #ffffff20;border-radius:50%;background:linear-gradient(145deg,#312743,#211c30);color:#f5d7e7;font-size:21px;display:grid;place-items:center;opacity:.82}.chat-call-btn:disabled{cursor:default;opacity:.72}@media(max-width:420px){.chat-heading{padding:12px}.chat-heading-actions{gap:7px}.chat-call-btn{width:39px;height:39px;flex-basis:39px}.chat-secure{font-size:8px;padding:5px 6px}}
 
@@ -874,6 +885,7 @@ body.keyboard-open #chat.active .chat-composer{
  <div class="profile-actions">
   <button data-go="chat"><span>●</span><b>Чат</b></button><button data-go="photos"><span>▧</span><b>Медиа</b></button><button data-go="notes"><span>✉</span><b>Послания</b></button><button data-go="dates"><span>♡</span><b>Даты</b></button>
  </div>
+ <div class="profile-chat-media"><h3>Медиа из чата</h3><div id="profileChatMediaGrid" class="profile-media-grid"><div class="empty">Здесь появятся фото и видео из переписки.</div></div></div>
  <div class="profile-info">
   <div class="profile-info-row"><span>Имя</span><b id="profileInfoName">—</b></div>
   <div class="profile-info-row"><span>О себе</span><b id="profileInfoBio">Добавьте описание</b></div>
@@ -912,7 +924,7 @@ body.keyboard-open #chat.active .chat-composer{
    <div id="stickerPreview" class="sticker-preview" hidden></div>
   </div>
   <div id="chatlog" class="chatlog" role="log" aria-live="polite" aria-relevant="additions text"></div>
-  <form id="chatForm" class="chat-composer"><button id="stickerPickerBtn" class="sticker-open" type="button" aria-label="Мои стикеры" title="Мои стикеры" aria-expanded="false">☺</button><input id="chatInput" class="field" aria-label="Сообщение" placeholder="Написать сообщение..." maxlength="500" autocomplete="off"><input id="stickerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden><button id="stickerAddBtn" class="sticker-add" type="button" aria-label="Добавить свой стикер" title="Добавить стикер">＋</button><button class="chat-send" type="submit" aria-label="Отправить сообщение">➤</button></form>
+  <form id="chatForm" class="chat-composer"><button id="stickerPickerBtn" class="sticker-open" type="button" aria-label="Мои стикеры" title="Мои стикеры" aria-expanded="false">☺</button><input id="chatInput" class="field" aria-label="Сообщение" placeholder="Написать сообщение..." maxlength="500" autocomplete="off"><input id="stickerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden><input id="chatMediaInput" type="file" accept="image/*,video/*" multiple hidden><button id="chatMediaBtn" class="chat-attach" type="button" aria-label="Отправить фото или видео" title="Фото или видео">📎</button><button id="stickerAddBtn" class="sticker-add" type="button" aria-label="Добавить свой стикер" title="Добавить стикер">＋</button><button class="chat-send" type="submit" aria-label="Отправить сообщение">➤</button></form>
  </div>
  <p class="hint chat-note">Сообщения сохраняются в общем пространстве A&M и синхронизируются между вашими аккаунтами.</p>
 </section>
@@ -1156,6 +1168,23 @@ async function renderPersonalProfile(){
  const avatar=$('#profileAvatar');avatar.textContent=(record.name||viewing).trim().slice(0,1).toUpperCase()||'♡';
  if(record.photoPath){try{const url=await signedStickerUrl(record.photoPath);avatar.innerHTML='<img alt="Фото профиля" src="'+url+'">'}catch(e){console.warn('Profile photo:',e.message)}}
  if(mine){$('#profileNameInput').value=record.name||viewing;$('#profileBioInput').value=record.bio||'';$('#profileStatusInput').value=record.status||''}
+ await renderProfileChatMedia();
+}
+async function renderProfileChatMedia(){
+ const grid=$('#profileChatMediaGrid');if(!grid)return;
+ const items=(Array.isArray(data.messages)?data.messages:[]).filter(m=>m.kind==='chat-media'&&m.storagePath).slice().reverse();
+ if(!items.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1;padding:18px">Фото и видео, отправленные в чате, появятся здесь.</div>';return}
+ grid.innerHTML='';
+ for(const item of items){
+  const cell=document.createElement('button');cell.type='button';cell.className='profile-media-cell';
+  const isVideo=item.mediaType==='video';
+  const el=document.createElement('img');el.alt=isVideo?'Видео из чата':'Фото из чата';el.loading='lazy';
+  try{el.src=await signedStickerUrl(item.storagePath)}catch(e){el.alt='Файл недоступен'}
+  cell.appendChild(el);
+  if(isVideo){const play=document.createElement('span');play.className='media-play';play.textContent='▶';cell.appendChild(play)}
+  cell.addEventListener('click',()=>{if(isVideo){const url=el.src;if(url)window.open(url,'_blank','noopener')}else if(el.src)window.open(el.src,'_blank','noopener')});
+  grid.appendChild(cell);
+ }
 }
 $('#profilePartnerBtn').addEventListener('click',()=>{profileViewingName=profileOtherName();renderPersonalProfile()});
 $('#profilePhotoBtn').addEventListener('click',()=>$('#profilePhotoInput').click());
@@ -1248,6 +1277,11 @@ function renderChat(options={}){
   if(m.kind==='sticker'&&m.stickerPath){
    return separator+'<div class="chat-row sticker-row '+(own?'is-mine':'is-theirs')+'" data-chat-message="'+index+'"><div class="message"><img class="chat-sticker" data-sticker-path="'+esc(m.stickerPath)+'" alt="Стикер" width="112" height="112">'+reactionBar+'</div></div>';
   }
+  if(m.kind==='chat-media'&&m.storagePath){
+   const isVideo=m.mediaType==='video';
+   const media=isVideo?'<video class="chat-media-video" controls playsinline preload="metadata" data-chat-media-path="'+esc(m.storagePath)+'"></video>':'<img class="chat-media-message" loading="lazy" alt="Фото из чата" data-chat-media-path="'+esc(m.storagePath)+'">';
+   return separator+'<div class="chat-row '+(own?'is-mine':'is-theirs')+'" data-chat-message="'+index+'"><div class="message '+(own?'mine':'')+'"><div class="chat-author">'+esc(m.author||'Участник A&M')+'</div>'+media+(m.caption?'<div class="chat-media-caption">'+esc(m.caption)+'</div>':'')+'<small class="chat-time">'+time+'</small>'+reactionBar+'</div></div>';
+  }
   const body='<div class="chat-text">'+esc(m.text||'')+'</div>';
   return separator+'<div class="chat-row '+(own?'is-mine':'is-theirs')+'" data-chat-message="'+index+'"><div class="message '+(own?'mine':'')+'"><div class="chat-author">'+esc(m.author||'Участник A&M')+'</div>'+body+'<small class="chat-time">'+time+'</small>'+reactionBar+'</div></div>';
  }).join('');
@@ -1256,6 +1290,10 @@ function renderChat(options={}){
   else log.scrollTop=previousTop+(log.scrollHeight-previousHeight);
  };
  requestAnimationFrame(()=>{restore();requestAnimationFrame(restore)});
+ log.querySelectorAll('[data-chat-media-path]').forEach(async media=>{
+  try{const url=await signedStickerUrl(media.dataset.chatMediaPath);if(media.isConnected)media.src=url}
+  catch(error){console.warn('Chat media load:',error.message)}
+ });
  log.querySelectorAll('img[data-sticker-path]').forEach(async img=>{
   try{
    const url=await signedStickerUrl(img.dataset.stickerPath);
@@ -1568,6 +1606,27 @@ async function renderStickerTray(){
   }catch(error){console.warn('Sticker preview:',error.message)}
  }
 }
+$('#chatMediaBtn').addEventListener('click',()=>$('#chatMediaInput').click());
+$('#chatMediaInput').addEventListener('change',async e=>{
+ const files=Array.from(e.target.files||[]);e.target.value='';
+ if(!files.length)return;
+ if(!currentUser||!cloudReady){alert('Подожди, пока A&M подключится к облаку.');return}
+ const button=$('#chatMediaBtn');button.disabled=true;
+ try{
+  for(const file of files){
+   if(!file.type.startsWith('image/')&&!file.type.startsWith('video/'))continue;
+   if(file.size>50*1024*1024){alert(file.name+' больше 50 МБ.');continue}
+   const path=currentUser.id+'/chat-'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+   const {error}=await sb.storage.from('couple-media').upload(path,file,{contentType:file.type,upsert:false});
+   if(error)throw error;
+   const message={kind:'chat-media',mediaType:file.type.startsWith('video/')?'video':'photo',storagePath:path,fileName:file.name,author:currentDisplayName||'Участник A&M',time:Date.now()};
+   data.messages=Array.isArray(data.messages)?data.messages:[];
+   data.messages.push(message);save();renderChat({forceBottom:true});scrollChatToLatest();
+   try{await cloudWriteQueue;sendAMPush(message.mediaType==='video'?'Отправил(а) видео':'Отправил(а) фото')}catch(error){data.messages=data.messages.filter(m=>m!==message);save();throw error}
+  }
+ }catch(error){alert('Не удалось отправить медиа: '+(error.message||error))}
+ finally{button.disabled=false}
+});
 $('#noteForm').addEventListener('submit',e=>{e.preventDefault();data.notes.push({id:crypto.randomUUID(),text:$('#noteText').value.trim(),author:$('#noteAuthor').value.trim()||currentDisplayName||'Мухаммад Али',time:Date.now()});$('#noteText').value='';save()});
 $('#dateForm').addEventListener('submit',e=>{e.preventDefault();data.dates.push({id:crypto.randomUUID(),name:$('#dateName').value.trim(),date:$('#dateValue').value});$('#dateName').value='';$('#dateValue').value='';save()});
 async function compressPhoto(file){
