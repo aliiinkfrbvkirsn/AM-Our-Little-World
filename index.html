@@ -299,6 +299,15 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:poi
 .sticker-preview-close{position:absolute;right:12px;top:10px;border:0;background:#ffffff16;color:white;border-radius:50%;width:34px;height:34px;font-size:20px}
 @media(max-width:420px){.sticker-panel-content{grid-template-columns:repeat(4,minmax(0,1fr));padding:8px}.sticker-emoji-grid{grid-template-columns:repeat(8,minmax(0,1fr))}.sticker-tab{font-size:11px;padding:9px 2px}}
 @media(prefers-reduced-motion:reduce){.sticker-tray{animation:none}}
+.chat-row.sticker-row .chat-sticker{width:112px;height:112px;max-width:112px;max-height:112px;object-fit:contain;filter:drop-shadow(0 3px 6px #0003)}
+.chat-panel{overflow:visible}
+body.keyboard-open .nav{display:none!important}
+body.keyboard-open .app{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+body.keyboard-open .chat-composer{position:relative;bottom:auto;z-index:8}
+body.keyboard-open .chatlog{height:min(26vh,220px);min-height:100px;max-height:220px}
+.sticker-tray{position:relative;z-index:9}
+@media(max-width:420px){.chat-row.sticker-row .chat-sticker{width:104px;height:104px;max-width:104px;max-height:104px}}
+
 @media(max-width:420px){.chatlog{height:30vh;min-height:180px;max-height:280px;padding:13px 9px 16px}.chat-row .message{max-width:86%}.chat-heading{padding:14px}.chat-composer{padding:10px}}
 @media(prefers-reduced-motion:reduce){.chat-send{transition:none}}
 </style>
@@ -809,6 +818,14 @@ function toggleStickerTray(forceOpen){
  tray.hidden=!open;button.setAttribute('aria-expanded',String(open));
  if(open)renderStickerTray();
 }
+const chatInput=$('#chatInput');
+function setChatKeyboardState(open){
+ document.body.classList.toggle('keyboard-open',open);
+ if(open)setTimeout(()=>$('#chatForm')?.scrollIntoView({block:'end',behavior:'smooth'}),180);
+}
+chatInput.addEventListener('focus',()=>setChatKeyboardState(true));
+chatInput.addEventListener('blur',()=>setTimeout(()=>setChatKeyboardState(false),180));
+window.addEventListener('resize',()=>{if(document.activeElement===chatInput)setChatKeyboardState(true)});
 $('#stickerPickerBtn').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleStickerTray()});
 $('#stickerPickerBtn').addEventListener('pointerup',e=>{e.preventDefault();e.stopPropagation()});
 document.querySelectorAll('[data-sticker-tab]').forEach(b=>b.addEventListener('click',()=>{stickerActiveTab=b.dataset.stickerTab;renderStickerTray()}));
@@ -835,7 +852,10 @@ $('#stickerFile').addEventListener('change',async e=>{
 function sendSticker(sticker){
  data.messages=data.messages||[];data.messages.push({kind:'sticker',stickerPath:sticker.path,author:currentDisplayName||'Мухаммад Али',time:Date.now()});
  data.stickerRecent=[sticker.path,...(data.stickerRecent||[]).filter(x=>x!==sticker.path)].slice(0,30);
- save();toggleStickerTray(false);sendAMPush('Отправил(а) стикер');
+ const preview=$('#stickerPreview');if(preview)preview.hidden=true;
+ toggleStickerTray(false);save();sendAMPush('Отправил(а) стикер');
+ scrollChatToLatest();
+ const composer=$('#chatForm');if(composer)composer.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 function sendEmoji(emoji){
  data.messages=data.messages||[];data.messages.push({text:emoji,author:currentDisplayName||'Мухаммад Али',time:Date.now()});
