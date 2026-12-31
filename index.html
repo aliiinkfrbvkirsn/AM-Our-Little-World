@@ -660,6 +660,24 @@ body.keyboard-open .nav{display:none!important}
  overflow-y:auto!important;
 }
 #chat.active #chatlog{min-height:0!important}
+
+/* STICKER PICKER — full bottom sheet above the composer. */
+#chat.active #stickerTray{
+ position:fixed!important;left:14px!important;right:14px!important;
+ bottom:calc(66px + 62px + env(safe-area-inset-bottom) + 10px)!important;
+ width:auto!important;height:min(46vh,410px)!important;max-height:none!important;min-height:0!important;
+ margin:0!important;padding:10px!important;box-sizing:border-box!important;
+ display:flex!important;flex-direction:column!important;overflow:hidden!important;
+ z-index:75!important;border:1px solid #405363!important;border-radius:18px!important;
+ background:#202b36!important;box-shadow:0 12px 34px #0008!important;
+}
+#chat.active #stickerTray[hidden]{display:none!important}
+#chat.active #stickerTray .sticker-tabs,#chat.active #stickerTray .sticker-toolbar,#chat.active #stickerTray .sticker-panel-footer{flex:0 0 auto!important}
+#chat.active #stickerTray .sticker-panel-content{
+ flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;
+ overflow-y:auto!important;overscroll-behavior:contain!important;padding:10px!important;
+}
+body.keyboard-open #chat.active #stickerTray{bottom:calc(62px + env(safe-area-inset-bottom) + 8px)!important;height:min(42vh,340px)!important}
 </style>
 </head>
 <body>
