@@ -434,6 +434,28 @@ body.keyboard-open .nav{display:none!important}
 #amGalleryViewer .am-viewer-stage video{width:100%;height:100%;object-fit:contain}
 
 @media(max-width:520px){#amGalleryViewer .am-viewer-top{height:64px}#amGalleryViewer .am-viewer-arrow{width:38px;height:38px;font-size:21px}}
+
+/* A&M audio/video calls */
+.am-call-picker,.am-call-screen{position:fixed;inset:0;z-index:10050;background:rgba(5,8,14,.84);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:center;padding:20px}
+.am-call-picker[hidden],.am-call-screen[hidden]{display:none!important}
+.am-call-picker-card{width:min(100%,360px);padding:22px;border:1px solid #ffffff20;border-radius:25px;background:#202b37;box-shadow:0 22px 70px #0008;color:#f6f7fb}
+.am-call-picker-card h3{margin:0 0 8px;font-size:20px}.am-call-picker-card p{margin:0 0 18px;color:#aebbc8;font-size:13px}
+.am-call-choice{width:100%;display:flex;align-items:center;gap:13px;padding:15px;margin-top:10px;border:1px solid #ffffff18;border-radius:17px;background:#293847;color:#fff;text-align:left;font-size:16px}
+.am-call-choice span{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#4d8fbd;font-size:21px}
+.am-call-cancel{width:100%;margin-top:14px;padding:12px;border:0;border-radius:14px;background:transparent;color:#aab8c5}
+.am-call-screen{background:radial-gradient(ellipse at 50% 20%,#29435b,#111820 62%);padding:0;flex-direction:column;color:#fff;overflow:hidden}
+.am-call-top{position:absolute;z-index:3;top:calc(18px + env(safe-area-inset-top));left:18px;right:18px;text-align:center}
+.am-call-top strong{display:block;font-size:23px}.am-call-top small{display:block;margin-top:8px;color:#c0ced9;font-size:14px}
+.am-call-stage{position:absolute;inset:0;display:grid;place-items:center}
+.am-call-remote-video{width:100%;height:100%;object-fit:contain;background:#101820}
+.am-call-remote-audio{display:none}
+.am-call-local-video{position:absolute;right:16px;top:calc(100px + env(safe-area-inset-top));width:112px;height:154px;object-fit:cover;border-radius:18px;border:1px solid #ffffff55;background:#263746;box-shadow:0 8px 25px #0008}
+.am-call-avatar{width:126px;height:126px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#659fc4,#344e68);font-size:48px;font-weight:700;box-shadow:0 10px 45px #0005}
+.am-call-actions{position:absolute;z-index:4;bottom:calc(28px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;align-items:center;gap:13px;padding:12px}
+.am-call-action{min-width:58px;height:58px;padding:0 14px;border:1px solid #ffffff24;border-radius:30px;background:#344655;color:#fff;font-size:20px;display:grid;place-items:center}
+.am-call-action.end{background:#e34e62;border-color:#e34e62;min-width:66px}.am-call-action.answer{background:#3cae78;border-color:#3cae78;min-width:66px}
+.am-call-action:disabled{opacity:.45}
+@media(max-width:420px){.am-call-local-video{width:92px;height:128px;right:12px}.am-call-actions{gap:9px}.am-call-action{min-width:52px;height:54px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -932,7 +954,7 @@ body.keyboard-open #chat.active .chat-composer{
   <div class="chat-heading">
    <button class="chat-back-btn" type="button" data-go="home" aria-label="Назад">‹</button>
    <button class="chat-person" type="button" id="chatProfileBtn" aria-label="Открыть профиль собеседника"><span class="chat-head-avatar" id="chatHeadAvatar">А</span><span class="chat-head-copy"><b id="chatHeadName">Адеми</b><small id="chatHeadStatus">ваш личный чат A&amp;M</small></span></button>
-   <div class="chat-heading-actions"><button class="chat-call-btn" type="button" disabled aria-label="Звонки скоро появятся" title="Звонки появятся позже">☎</button><button class="chat-more-btn" type="button" id="chatMoreBtn" aria-label="Меню чата">⋮</button></div>
+   <div class="chat-heading-actions"><button class="chat-call-btn" type="button" id="amCallOpenBtn" aria-label="Позвонить" title="Позвонить">☎</button><button class="chat-more-btn" type="button" id="chatMoreBtn" aria-label="Меню чата">⋮</button></div>
    <div class="chat-more-menu" id="chatMoreMenu" hidden><button type="button" data-chat-menu="profile">Профиль собеседника</button><button type="button" data-chat-menu="home">На главную</button></div>
   </div>
   <button class="chat-pinned" type="button" id="chatPinnedBtn"><span class="chat-pin-mark">▏</span><span class="chat-pinned-copy"><b>Закреплённое сообщение</b><small id="chatPinnedPreview">Важное для вас двоих · A&amp;M</small></span><span class="chat-pin-icon">⌁</span></button>
@@ -1943,6 +1965,95 @@ async function sendAMPush(message){
  }catch(error){console.warn('A&M push:',error)}
 }
 
+</script>
+<script>
+(function(){
+ const topic='couple:cmvgpquxnmtumigdbqof:calls';
+ let channel=null,call=null,localStream=null,peer=null,pendingIce=[],callTimer=null,cameraFacing='user',subscribed=false;
+ const picker=document.createElement('div');picker.className='am-call-picker';picker.hidden=true;
+ picker.innerHTML='<div class="am-call-picker-card"><h3>Позвонить Адеми</h3><p>Выбери способ связи</p><button class="am-call-choice" type="button" data-kind="audio"><span>☎</span><b>Аудиозвонок</b></button><button class="am-call-choice" type="button" data-kind="video"><span>▣</span><b>Видеозвонок</b></button><button class="am-call-cancel" type="button">Отмена</button></div>';document.body.appendChild(picker);
+ const screen=document.createElement('div');screen.className='am-call-screen';screen.hidden=true;
+ screen.innerHTML='<div class="am-call-top"><strong class="am-call-name">Адеми</strong><small class="am-call-status">Подключение…</small></div><div class="am-call-stage"><div class="am-call-avatar">А</div><video class="am-call-remote-video" autoplay playsinline hidden></video><audio class="am-call-remote-audio" autoplay></audio><video class="am-call-local-video" autoplay muted playsinline hidden></video></div><div class="am-call-actions"><button class="am-call-action am-call-mic" type="button" aria-label="Выключить микрофон">🎙</button><button class="am-call-action am-call-camera" type="button" aria-label="Выключить камеру">📷</button><button class="am-call-action am-call-flip" type="button" aria-label="Переключить камеру">↻</button><button class="am-call-action am-call-answer answer" type="button">Ответить</button><button class="am-call-action am-call-decline end" type="button">Отклонить</button><button class="am-call-action am-call-end end" type="button" hidden>✕</button></div>';document.body.appendChild(screen);
+ const $=s=>screen.querySelector(s),status=v=>{$('.am-call-status').textContent=v};
+ function showScreen(){screen.hidden=false;document.body.style.overflow='hidden'}
+ function clearCall(){
+  if(callTimer){clearTimeout(callTimer);callTimer=null}
+  if(peer){peer.ontrack=null;peer.onicecandidate=null;peer.close();peer=null}
+  if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}
+  pendingIce=[];$('.am-call-remote-video').srcObject=null;$('.am-call-remote-audio').srcObject=null;$('.am-call-local-video').srcObject=null;
+  screen.hidden=true;document.body.style.overflow='';call=null;
+ }
+ async function ensureChannel(){
+  if(channel&&subscribed)return channel;
+  if(!currentUser?.id)throw new Error('Сначала войди в свой аккаунт A&M.');
+  if(channel){try{await sb.removeChannel(channel)}catch(e){}channel=null;subscribed=false}
+  channel=sb.channel(topic,{config:{private:true}}).on('broadcast',{event:'call-signal'},({payload})=>{handleSignal(payload).catch(e=>console.warn('A&M call signal',e))}).subscribe(s=>{if(s==='SUBSCRIBED')subscribed=true;if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')subscribed=false});
+  await new Promise((resolve,reject)=>{let n=0;const timer=setInterval(()=>{n++;if(subscribed){clearInterval(timer);resolve()}else if(n>35){clearInterval(timer);reject(new Error('Не удалось подключиться к серверу звонков.'))}},200)});
+  return channel;
+ }
+ async function sendSignal(type,extra={}){
+  await ensureChannel();
+  const res=await channel.send({type:'broadcast',event:'call-signal',payload:{type,callId:call?.id,from:currentUser.id,fromName:currentDisplayName||'Участник A&M',callType:call?.kind||'audio',...extra}});
+  if(res&&res.status&&res.status!=='ok')throw new Error('Не удалось отправить сигнал звонка.');
+ }
+ function renderState(){
+  if(!call)return;
+  $('.am-call-name').textContent=call.peerName||'Адеми';status(call.status||'Подключение…');
+  const incoming=call.state==='incoming';
+  $('.am-call-answer').hidden=!incoming;$('.am-call-decline').hidden=!incoming;$('.am-call-end').hidden=incoming;
+  $('.am-call-mic').hidden=incoming;$('.am-call-camera').hidden=incoming||call.kind!=='video';$('.am-call-flip').hidden=incoming||call.kind!=='video';
+  $('.am-call-avatar').hidden=call.kind==='video'&&!!$('.am-call-remote-video').srcObject;
+  $('.am-call-remote-video').hidden=call.kind!=='video'||!$('.am-call-remote-video').srcObject;
+  $('.am-call-local-video').hidden=call.kind!=='video'||!localStream;
+ }
+ async function makePeer(){
+  const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});peer=pc;
+  if(localStream)localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+  pc.onicecandidate=e=>{if(e.candidate&&call)sendSignal('ice',{candidate:e.candidate.toJSON()}).catch(err=>status(err.message))};
+  pc.ontrack=e=>{const stream=e.streams?.[0];if(stream){if(call?.kind==='video'){$('.am-call-remote-video').srcObject=stream;$('.am-call-remote-video').hidden=false;$('.am-call-avatar').hidden=true}else{$('.am-call-remote-audio').srcObject=stream}}};
+  pc.onconnectionstatechange=()=>{if(!call)return;if(pc.connectionState==='connected'){call.state='active';call.status='На связи';renderState()}else if(pc.connectionState==='failed'){status('Не удалось соединиться. Попробуйте ещё раз.');setTimeout(()=>{if(call)clearCall()},1800)}else if(pc.connectionState==='disconnected'){status('Связь прервалась…')}};
+  return pc;
+ }
+ async function flushIce(){if(!peer||!peer.remoteDescription)return;for(const item of pendingIce.splice(0)){try{await peer.addIceCandidate(new RTCIceCandidate(item))}catch(e){console.warn('ICE candidate',e)}}}
+ async function startCall(kind){
+  picker.hidden=true;if(call){alert('Сначала заверши текущий звонок.');return}
+  if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){alert('Этот браузер не поддерживает звонки A&M. Открой приложение в Chrome.');return}
+  call={id:crypto.randomUUID(),kind,state:'outgoing',peerName:'Адеми',status:'Запрашиваем доступ к '+(kind==='video'?'камере и микрофону…':'микрофону…')};showScreen();renderState();
+  try{await ensureChannel();localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:kind==='video'?{facingMode:'user'}:false});$('.am-call-local-video').srcObject=kind==='video'?localStream:null;const pc=await makePeer();const offer=await pc.createOffer();await pc.setLocalDescription(offer);call.status='Вызываем Адеми…';renderState();await sendSignal('offer',{sdp:pc.localDescription.toJSON()});callTimer=setTimeout(()=>{if(call?.state==='outgoing'){status('Нет ответа');sendSignal('end').catch(()=>{});setTimeout(()=>{if(call)clearCall()},1600)}},45000)}
+  catch(e){status(e.message||'Не удалось начать звонок.');setTimeout(()=>{if(call)clearCall()},2600)}
+ }
+ async function acceptCall(){
+  if(!call||call.state!=='incoming')return;$('.am-call-answer').disabled=true;
+  try{localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:call.kind==='video'?{facingMode:'user'}:false});$('.am-call-local-video').srcObject=call.kind==='video'?localStream:null;const pc=await makePeer();await pc.setRemoteDescription(new RTCSessionDescription(call.offer));await flushIce();const answer=await pc.createAnswer();await pc.setLocalDescription(answer);call.state='active';call.status='Подключаемся…';renderState();await sendSignal('answer',{sdp:pc.localDescription.toJSON()})}
+  catch(e){status(e.message||'Не удалось ответить на звонок.');setTimeout(()=>{if(call)clearCall()},2500)}
+ }
+ async function handleSignal(p){
+  if(!p||!currentUser?.id||p.from===currentUser.id)return;
+  if(p.type==='offer'){
+   if(call){await sendSignal('busy',{callId:p.callId});return}
+   call={id:p.callId,kind:p.callType==='video'?'video':'audio',state:'incoming',peerName:p.fromName||'Адеми',status:p.callType==='video'?'Входящий видеозвонок':'Входящий аудиозвонок',offer:p.sdp};showScreen();renderState();return;
+  }
+  if(!call||p.callId!==call.id)return;
+  if(p.type==='answer'&&peer){await peer.setRemoteDescription(new RTCSessionDescription(p.sdp));await flushIce();call.state='active';call.status='Соединяем…';renderState()}
+  else if(p.type==='ice'&&p.candidate){if(peer?.remoteDescription){try{await peer.addIceCandidate(new RTCIceCandidate(p.candidate))}catch(e){console.warn(e)}}else pendingIce.push(p.candidate)}
+  else if(p.type==='decline'){status('Звонок отклонён');setTimeout(()=>{if(call)clearCall()},1100)}
+  else if(p.type==='end'){status('Звонок завершён');setTimeout(()=>{if(call)clearCall()},700)}
+  else if(p.type==='busy'){status('Собеседник уже разговаривает');setTimeout(()=>{if(call)clearCall()},1500)}
+ }
+ async function endCall(){if(!call)return;try{await sendSignal('end')}catch(e){}clearCall()}
+ $('.am-call-answer').addEventListener('click',acceptCall);
+ $('.am-call-decline').addEventListener('click',async()=>{try{await sendSignal('decline')}catch(e){}clearCall()});
+ $('.am-call-end').addEventListener('click',endCall);
+ $('.am-call-mic').addEventListener('click',()=>{if(!localStream)return;const tracks=localStream.getAudioTracks(),enabled=tracks.some(t=>t.enabled);tracks.forEach(t=>t.enabled=!enabled);$('.am-call-mic').textContent=enabled?'🔇':'🎙'});
+ $('.am-call-camera').addEventListener('click',()=>{if(!localStream)return;const tracks=localStream.getVideoTracks(),enabled=tracks.some(t=>t.enabled);tracks.forEach(t=>t.enabled=!enabled);$('.am-call-camera').textContent=enabled?'🚫':'📷'});
+ $('.am-call-flip').addEventListener('click',async()=>{if(!localStream||!peer)return;try{cameraFacing=cameraFacing==='user'?'environment':'user';const next=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:cameraFacing}},audio:false});const track=next.getVideoTracks()[0],sender=peer.getSenders().find(s=>s.track?.kind==='video');if(sender)await sender.replaceTrack(track);const old=localStream.getVideoTracks()[0];if(old){localStream.removeTrack(old);old.stop()}localStream.addTrack(track);$('.am-call-local-video').srcObject=localStream}catch(e){status('Не удалось переключить камеру')}});
+ picker.addEventListener('click',e=>{if(e.target===picker)picker.hidden=true});
+ picker.querySelectorAll('[data-kind]').forEach(b=>b.addEventListener('click',()=>startCall(b.dataset.kind)));
+ picker.querySelector('.am-call-cancel').addEventListener('click',()=>picker.hidden=true);
+ document.getElementById('amCallOpenBtn')?.addEventListener('click',async()=>{if(!currentUser?.id){alert('Сначала войди в A&M.');return}try{await ensureChannel();picker.hidden=false}catch(e){alert(e.message||'Сервер звонков пока недоступен.')}});
+ sb.auth.onAuthStateChange((event,session)=>{if(session?.user){setTimeout(()=>ensureChannel().catch(e=>console.warn('A&M calls:',e)),0)}else if(channel){sb.removeChannel(channel);channel=null;subscribed=false;clearCall()}});
+ window.addEventListener('pagehide',()=>{if(call){sendSignal('end').catch(()=>{});clearCall()}});
+})();
 </script>
 <script>
 (function(){
