@@ -416,7 +416,7 @@ body.keyboard-open .nav{display:none!important}
 #amGalleryViewer{position:fixed;inset:0;z-index:1000;display:none;flex-direction:column;background:#050507;color:#fff;touch-action:pan-y}
 #amGalleryViewer.open{display:flex}
 #amGalleryViewer .am-viewer-top{height:66px;flex-shrink:0;display:flex;align-items:center;gap:12px;padding:env(safe-area-inset-top) 14px 0;background:linear-gradient(#0009,transparent)}
-#amGalleryViewer .am-viewer-close,#amGalleryViewer .am-viewer-arrow{border:0;background:#25252bd9;color:#fff;border-radius:50%;width:44px;height:44px;font-size:26px;display:grid;place-items:center}
+#amGalleryViewer .am-viewer-close,#amGalleryViewer .am-viewer-arrow{border:0;background:#25252bd9;color:#fff;border-radius:50%;width:44px;height:44px;font-size:26px;display:grid;place-items:center}#amGalleryViewer .am-viewer-close{font-size:29px;font-weight:500;line-height:1}
 #amGalleryViewer .am-viewer-meta{min-width:0;flex:1;text-align:center;line-height:1.35}
 #amGalleryViewer .am-viewer-date{font-size:14px;font-weight:650}
 #amGalleryViewer .am-viewer-count{font-size:12px;color:#b8b8c0}
@@ -1404,7 +1404,7 @@ function galleryToolbar(which,items){
  make('Удалить выбранное ('+selected.size+')','danger',()=>deleteGalleryItems(which,manageable), 'bulk-delete');
  make('Отмена','',()=>{galleryModes[which]=false;selected.clear();renderPhotos()});
 }
-let galleryViewerItems=[],galleryViewerIndex=0,galleryViewerTouchX=null;
+let galleryViewerItems=[],galleryViewerIndex=0,galleryViewerTouchX=null,galleryViewerTouchY=null;
 function galleryDateLabel(value){
  if(!value)return 'Дата неизвестна';
  const date=new Date(value);
@@ -1414,12 +1414,20 @@ function galleryDateLabel(value){
 function ensureGalleryViewer(){
  let root=document.querySelector('#amGalleryViewer');if(root)return root;
  root=document.createElement('div');root.id='amGalleryViewer';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Просмотр фото и видео');
- root.innerHTML='<div class="am-viewer-top"><button type="button" class="am-viewer-close" aria-label="Закрыть">‹</button><div class="am-viewer-meta"><div class="am-viewer-date"></div><div class="am-viewer-count"></div></div><div style="width:44px"></div></div><div class="am-viewer-stage"></div><div class="am-viewer-bottom"><span class="am-viewer-title"></span></div>';
+ root.innerHTML='<div class="am-viewer-top"><button type="button" class="am-viewer-close" aria-label="Назад">←</button><div class="am-viewer-meta"><div class="am-viewer-date"></div><div class="am-viewer-count"></div></div><div style="width:44px"></div></div><div class="am-viewer-stage"></div><div class="am-viewer-bottom"><span class="am-viewer-title"></span></div>';
  document.body.appendChild(root);
  root.querySelector('.am-viewer-close').onclick=closeGalleryViewer;
  root.addEventListener('click',e=>{if(e.target===root)closeGalleryViewer()});
- root.addEventListener('touchstart',e=>{galleryViewerTouchX=e.changedTouches?.[0]?.clientX??null},{passive:true});
- root.addEventListener('touchend',e=>{if(galleryViewerTouchX===null)return;const dx=(e.changedTouches?.[0]?.clientX??galleryViewerTouchX)-galleryViewerTouchX;galleryViewerTouchX=null;if(Math.abs(dx)>55){showGalleryViewerIndex(galleryViewerIndex+(dx<0?1:-1))}},{passive:true});
+ root.addEventListener('touchstart',e=>{const t=e.changedTouches?.[0];galleryViewerTouchX=t?.clientX??null;galleryViewerTouchY=t?.clientY??null},{passive:true});
+ root.addEventListener('touchend',e=>{
+  if(galleryViewerTouchX===null||galleryViewerTouchY===null)return;
+  const t=e.changedTouches?.[0],dx=(t?.clientX??galleryViewerTouchX)-galleryViewerTouchX,dy=(t?.clientY??galleryViewerTouchY)-galleryViewerTouchY;
+  galleryViewerTouchX=null;galleryViewerTouchY=null;
+  // Vertical swipe in either direction dismisses the media viewer.
+  if(Math.abs(dy)>85&&Math.abs(dy)>Math.abs(dx)*1.15){closeGalleryViewer();return}
+  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)){showGalleryViewerIndex(galleryViewerIndex+(dx<0?1:-1))}
+ },{passive:true});
+ root.addEventListener('touchcancel',()=>{galleryViewerTouchX=null;galleryViewerTouchY=null},{passive:true});
  return root;
 }
 function showGalleryViewerIndex(index){
