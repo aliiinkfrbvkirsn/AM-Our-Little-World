@@ -458,110 +458,78 @@ body.authenticated .app{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .chat-note{padding-bottom:14px}
 
 
-/* Chat stability: preserve scroll position and keep room tabs reachable above Android keyboard. */
-body.authenticated .nav{display:flex!important;bottom:var(--am-keyboard-height,0px);z-index:40;transition:bottom .12s ease}
-body.keyboard-open .nav{display:flex!important}
-body.keyboard-open .chat-composer{bottom:var(--am-keyboard-height,0px);z-index:35}
-body.keyboard-open .chat-note{display:none}
-.chat-panel{height:calc(100dvh - 220px);min-height:360px;display:flex;flex-direction:column}
-.chatlog{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:auto}
-.chat-composer{position:sticky;bottom:0}
-.chat-sticker{width:112px;height:112px;max-width:112px;object-fit:contain;display:block}
-@media(max-width:420px){.chat-panel{height:calc(100dvh - 215px);min-height:330px}}
-@media(prefers-reduced-motion:reduce){body.authenticated .nav{transition:none}}
-
-
-/* Android chat layout correction: keep the composer in the chat flow and
-   let the visual viewport, not scrollIntoView(), define the keyboard layout. */
-body.authenticated .nav{position:fixed;left:0;right:0;bottom:0;z-index:40}
-body.keyboard-open .nav{display:none!important}
-body.keyboard-open .chat-panel{
- height:calc(var(--am-viewport-height, 100dvh) - 245px);
- min-height:155px;
- max-height:calc(var(--am-viewport-height, 100dvh) - 245px);
-}
-body.keyboard-open .chatlog{flex:1 1 0;min-height:0;max-height:none;overflow-y:auto}
-body.keyboard-open .chat-composer{position:sticky;bottom:0;flex:0 0 auto;z-index:12}
-body.keyboard-open .chat-note{display:none}
-.chat-panel{overflow:hidden}
-.chatlog{overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;scrollbar-gutter:stable}
-.chat-row{min-width:0}
-.chat-sticker{width:104px;height:104px;max-width:104px;max-height:104px;object-fit:contain}
-@media(max-width:420px){
- .chat-panel{height:calc(var(--am-viewport-height, 100dvh) - 215px);min-height:260px}
- body.keyboard-open .chat-panel{height:calc(var(--am-viewport-height, 100dvh) - 225px);min-height:145px;max-height:calc(var(--am-viewport-height, 100dvh) - 225px)}
-}
-
-
-/* Final Android chat viewport: the chat owns the visible screen area. */
-main.app:has(#chat.active)>.footer{display:none!important}
+/* Stable Telegram-like chat layout: one scroll area, permanently visible composer. */
 #chat.active{
  position:fixed!important;
- top:var(--am-chat-top,218px)!important;
+ top:var(--am-chat-top,0px)!important;
  left:0!important;right:0!important;
- height:calc(var(--am-viewport-height,100dvh) - var(--am-chat-top,218px))!important;
- bottom:auto!important;
+ bottom:calc(66px + env(safe-area-inset-bottom))!important;
+ height:auto!important;
+ min-height:0!important;max-height:none!important;
  z-index:25!important;
- display:flex!important;
- flex-direction:column!important;
+ display:flex!important;flex-direction:column!important;
  overflow:hidden!important;
- background:#17212b;
- padding:0 0 env(safe-area-inset-bottom);
+ padding:0!important;
+ background:#17212b!important;
 }
-#chat.active>.back{flex:0 0 auto;margin:0;padding:10px 16px 4px;min-height:42px}
-#chat.active>.section-head{flex:0 0 auto;margin:4px 16px 8px;min-height:42px}
+#chat.active>.back,
+#chat.active>.section-head{flex:0 0 auto!important}
+#chat.active>.back{margin:0!important;padding:8px 16px 2px!important;min-height:34px!important}
+#chat.active>.section-head{margin:2px 16px 6px!important;min-height:34px!important}
 #chat.active>.chat-panel{
- flex:1 1 0!important;
- width:100%;height:auto!important;min-height:0!important;max-height:none!important;
+ flex:1 1 0!important;width:100%!important;
+ height:auto!important;min-height:0!important;max-height:none!important;
  margin:0!important;padding:0!important;
- display:flex;flex-direction:column;overflow:hidden!important;
+ display:flex!important;flex-direction:column!important;
+ overflow:hidden!important;
 }
-#chat.active .chat-heading{flex:0 0 auto}
-#chat.active #stickerTray{flex:0 1 auto;max-height:42%;overflow:auto}
+#chat.active .chat-heading{flex:0 0 auto!important}
+#chat.active #stickerTray{flex:0 1 auto!important;max-height:38%!important;overflow:auto!important}
 #chat.active #chatlog{
  flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;
- overflow-y:auto!important;overscroll-behavior:contain;overflow-anchor:none;
+ overflow-y:auto!important;overscroll-behavior:contain!important;
+ overflow-anchor:none!important;padding:12px 12px 14px!important;
 }
 #chat.active .chat-composer{
- flex:0 0 auto!important;position:relative!important;bottom:auto!important;
- width:100%;z-index:5;padding-bottom:calc(8px + env(safe-area-inset-bottom));
-}
-#chat.active .chat-note{display:none!important}
-body.keyboard-open #chat.active{
- height:calc(var(--am-viewport-height,100dvh) - var(--am-chat-top,218px))!important;
-}
-body.keyboard-open #chat.active .chatlog{min-height:0!important}
-body.keyboard-open #chat.active .chat-composer{position:relative!important;bottom:auto!important}
-@media(max-width:420px){
- #chat.active>.back{min-height:40px}
- #chat.active>.section-head{min-height:40px;margin-bottom:5px}
-}
-
-
-/* Pin the composer above the app navigation instead of letting flex shrink it away. */
-#chat.active .chat-composer{
- position:fixed!important;
- left:0!important;right:0!important;
- bottom:calc(72px + env(safe-area-inset-bottom))!important;
- width:100%!important;
- min-height:62px!important;
- display:flex!important;
- align-items:center!important;
- box-sizing:border-box!important;
- z-index:60!important;
- background:#202b36!important;
+ position:fixed!important;left:0!important;right:0!important;
+ bottom:calc(66px + env(safe-area-inset-bottom))!important;
+ width:100%!important;min-height:58px!important;
+ display:flex!important;flex:0 0 auto!important;align-items:center!important;
+ box-sizing:border-box!important;padding:8px 9px!important;
+ z-index:60!important;background:#202b36!important;
  border-top:1px solid #ffffff12!important;
- padding:8px 9px!important;
 }
-#chat.active #chatlog{padding-bottom:82px!important}
+#chat.active .chat-composer .field{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ flex:1 1 auto!important;min-width:0!important;min-height:43px!important;
+}
+#chat.active .chat-composer button{
+ display:grid!important;visibility:visible!important;opacity:1!important;
+ flex:0 0 40px!important;place-items:center!important;
+}
+#chat.active #chatlog{padding-bottom:76px!important}
+#chat.active .chat-note{display:none!important}
+body.authenticated:not(.keyboard-open) .nav{
+ display:flex!important;position:fixed!important;left:0!important;right:0!important;
+ bottom:0!important;z-index:70!important;
+}
+body.keyboard-open #chat.active{
+ top:var(--am-chat-top,0px)!important;
+ bottom:0!important;height:auto!important;
+}
 body.keyboard-open #chat.active .chat-composer{
- bottom:0!important;
- padding-bottom:calc(8px + env(safe-area-inset-bottom))!important;
+ bottom:0!important;padding-bottom:calc(8px + env(safe-area-inset-bottom))!important;
 }
-body.keyboard-open #chat.active #chatlog{padding-bottom:72px!important}
-#chat.active .chat-composer .field{display:block!important;visibility:visible!important;opacity:1!important;min-height:43px!important}
-#chat.active .chat-composer button{display:grid!important;visibility:visible!important;opacity:1!important;place-items:center}
-
+body.keyboard-open #chat.active #chatlog{padding-bottom:12px!important}
+body.keyboard-open .nav{display:none!important}
+.chat-sticker{width:104px;height:104px;max-width:104px;max-height:104px;object-fit:contain}
+@media(max-width:420px){
+ #chat.active>.back{min-height:32px!important}
+ #chat.active>.section-head{min-height:32px!important;margin-bottom:4px!important}
+ #chat.active .chat-heading{padding:10px 13px!important}
+ #chat.active .chat-composer{padding:7px 8px!important}
+}
+@media(prefers-reduced-motion:reduce){#chat.active{scroll-behavior:auto}}
 </style>
 </head>
 <body>
