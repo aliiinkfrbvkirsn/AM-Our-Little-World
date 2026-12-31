@@ -427,6 +427,12 @@ body.keyboard-open .nav{display:none!important}
 #amGalleryViewer .am-viewer-prev{left:10px}#amGalleryViewer .am-viewer-next{right:10px}
 #amGalleryViewer .am-viewer-bottom{flex-shrink:0;min-height:54px;padding:10px 18px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;color:#c9c7d0;font-size:12px;background:linear-gradient(transparent,#0008)}
 #amGalleryViewer .am-viewer-title{max-width:85%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#amGalleryViewer .am-custom-player{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:18px;background:linear-gradient(90deg,#111d,#25252be8);backdrop-filter:blur(12px);color:#fff}
+#amGalleryViewer .am-custom-player button{border:0;background:transparent;color:#fff;font-size:20px;min-width:34px;height:36px;padding:0;display:grid;place-items:center}
+#amGalleryViewer .am-player-time{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#amGalleryViewer .am-player-seek{min-width:30px;flex:1;accent-color:#70b8e8;height:24px}
+#amGalleryViewer .am-viewer-stage video{width:100%;height:100%;object-fit:contain}
+
 @media(max-width:520px){#amGalleryViewer .am-viewer-top{height:64px}#amGalleryViewer .am-viewer-arrow{width:38px;height:38px;font-size:21px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1437,8 +1443,25 @@ function showGalleryViewerIndex(index){
  stage.innerHTML='';
  const media=document.createElement(entry.item.item_type==='video'?'video':'img');
  media.src=entry.url;
- if(entry.item.item_type==='video'){media.controls=true;media.playsInline=true;media.preload='metadata'}else{media.alt=entry.item.title||'Фото из общего альбома';media.draggable=false}
- stage.appendChild(media);
+ if(entry.item.item_type==='video'){
+  media.controls=false;media.playsInline=true;media.preload='metadata';media.setAttribute('webkit-playsinline','');
+  const player=document.createElement('div');player.className='am-custom-player';
+  const play=document.createElement('button');play.type='button';play.className='am-player-play';play.textContent='▶';play.setAttribute('aria-label','Воспроизвести');
+  const time=document.createElement('span');time.className='am-player-time';time.textContent='0:00 / 0:00';
+  const seek=document.createElement('input');seek.type='range';seek.className='am-player-seek';seek.min='0';seek.max='1000';seek.value='0';seek.setAttribute('aria-label','Позиция видео');
+  const mute=document.createElement('button');mute.type='button';mute.className='am-player-mute';mute.textContent='🔊';mute.setAttribute('aria-label','Выключить звук');
+  const fullscreen=document.createElement('button');fullscreen.type='button';fullscreen.className='am-player-fullscreen';fullscreen.textContent='⛶';fullscreen.setAttribute('aria-label','На весь экран');
+  player.append(play,time,seek,mute,fullscreen);stage.append(media,player);
+  const fmt=t=>{if(!Number.isFinite(t))return '0:00';const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0')};
+  const sync=()=>{time.textContent=fmt(media.currentTime)+' / '+fmt(media.duration);seek.value=media.duration?String(Math.round(media.currentTime/media.duration*1000)):'0';play.textContent=media.paused?'▶':'Ⅱ';play.setAttribute('aria-label',media.paused?'Воспроизвести':'Пауза');mute.textContent=media.muted?'🔇':'🔊'};
+  play.onclick=e=>{e.stopPropagation();if(media.paused)media.play().catch(()=>{});else media.pause();sync()};
+  media.addEventListener('play',sync);media.addEventListener('pause',sync);media.addEventListener('timeupdate',sync);media.addEventListener('loadedmetadata',sync);media.addEventListener('ended',sync);
+  seek.addEventListener('input',()=>{if(media.duration)media.currentTime=Number(seek.value)/1000*media.duration});
+  mute.onclick=e=>{e.stopPropagation();media.muted=!media.muted;sync()};
+  fullscreen.onclick=e=>{e.stopPropagation();if(media.requestFullscreen)media.requestFullscreen().catch(()=>{});else if(media.webkitEnterFullscreen)media.webkitEnterFullscreen()};
+  media.addEventListener('click',()=>{if(media.paused)media.play().catch(()=>{});else media.pause()});
+  sync();
+ }else{media.alt=entry.item.title||'Фото из общего альбома';media.draggable=false;stage.appendChild(media)}
  root.querySelector('.am-viewer-date').textContent=galleryDateLabel(entry.item.created_at);
  root.querySelector('.am-viewer-count').textContent=(galleryViewerIndex+1)+' из '+galleryViewerItems.length;
  root.querySelector('.am-viewer-title').textContent=entry.item.title||'';
