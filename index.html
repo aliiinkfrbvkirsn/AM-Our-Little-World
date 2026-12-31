@@ -273,7 +273,7 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.8);cursor:poi
 .sticker-open,.sticker-add{flex:0 0 42px;width:42px;height:42px;border-radius:50%;border:1px solid #ffffff18;background:#292338;color:#ffd2e5;font-size:23px;display:grid;place-items:center}
 .sticker-add{font-size:25px;color:#d7c4ff}.sticker-tray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:12px;background:#171422;border-bottom:1px solid #ffffff12;max-height:190px;overflow:auto}
 .sticker-tray[hidden]{display:none}.sticker-choice{aspect-ratio:1;border:1px solid #ffffff18;border-radius:13px;background:#262136;padding:5px;min-width:0}.sticker-choice img{width:100%;height:100%;object-fit:contain}.sticker-empty{grid-column:1/-1;text-align:center;color:var(--muted);font-size:12px;padding:12px}
-.chat-sticker{display:block;width:min(180px,48vw);height:auto;max-height:190px;object-fit:contain;border-radius:12px}.chat-row .message:has(.chat-sticker){width:fit-content;min-width:0;padding:7px;background:#ffffff08}.chat-row.is-mine .message:has(.chat-sticker){background:#85496755}
+.chat-row.sticker-row{width:100%;background:transparent;border:0;box-shadow:none;padding:2px 0;display:flex}.chat-row.sticker-row.is-mine{justify-content:flex-end}.chat-row.sticker-row.is-theirs{justify-content:flex-start}.chat-row.sticker-row .message{display:contents!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;min-width:0!important;width:auto!important;max-width:none!important}.chat-row.sticker-row .chat-author,.chat-row.sticker-row .chat-time{display:none!important}.chat-sticker{display:block;width:min(220px,58vw);height:220px;max-height:32vh;object-fit:contain;border:0;border-radius:0;background:transparent;filter:drop-shadow(0 5px 9px #0003)}.sticker-tray{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;background:#171422}.sticker-choice{aspect-ratio:1;border:0;border-radius:12px;background:transparent;padding:3px;min-width:0}.sticker-choice:active{background:#ffffff12}.sticker-choice img{width:100%;height:100%;object-fit:contain}
 @media(max-width:420px){.chatlog{height:30vh;min-height:180px;max-height:280px;padding:13px 9px 16px}.chat-row .message{max-width:86%}.chat-heading{padding:14px}.chat-composer{padding:10px}}
 @media(prefers-reduced-motion:reduce){.chat-send{transition:none}}
 </style>
@@ -616,9 +616,10 @@ function renderChat(){
   if(day!==lastDay){const d=new Date(date);d.setHours(0,0,0,0);separator='<div class="chat-day">'+(d.getTime()===today.getTime()?'Сегодня':day)+'</div>';lastDay=day}
   const own=!!currentDisplayName&&m.author===currentDisplayName;
   const time=date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
-  let body=m.kind==='sticker'&&m.stickerPath
-   ?'<img class="chat-sticker" data-sticker-path="'+esc(m.stickerPath)+'" alt="Стикер" loading="lazy">'
-   :'<div class="chat-text">'+esc(m.text||'')+'</div>';
+  if(m.kind==='sticker'&&m.stickerPath){
+   return separator+'<div class="chat-row sticker-row '+(own?'is-mine':'is-theirs')+'"><div class="message"><img class="chat-sticker" data-sticker-path="'+esc(m.stickerPath)+'" alt="Стикер" loading="lazy"></div></div>';
+  }
+  const body='<div class="chat-text">'+esc(m.text||'')+'</div>';
   return separator+'<div class="chat-row '+(own?'is-mine':'is-theirs')+'"><div class="message '+(own?'mine':'')+'"><div class="chat-author">'+esc(m.author||'Участник A&M')+'</div>'+body+'<small class="chat-time">'+time+'</small></div></div>';
  }).join('');
  log.scrollTop=log.scrollHeight;
