@@ -367,6 +367,38 @@ body.keyboard-open .nav{display:none!important}
 
 /* Telegram-like chat header */
 #chat>.panel.chat-panel{position:relative}.chat-heading{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:10px;min-height:70px;padding:9px 12px;background:#20232c;border-bottom:1px solid #ffffff10}.chat-back-btn{width:48px;height:48px;flex:0 0 48px;border:0;border-radius:50%;background:#292b35;color:#fff;font-size:38px;line-height:1;display:grid;place-items:center;padding:0 0 5px}.chat-person{min-width:0;flex:1;display:flex;align-items:center;gap:10px;text-align:left;border:0;border-radius:28px;background:#292b35;color:#f5f5f7;padding:5px 10px 5px 5px}.chat-head-avatar{width:52px;height:52px;flex:0 0 52px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#465466,#1c2733);color:white;font-size:22px;font-weight:650}.chat-head-avatar img{width:100%;height:100%;object-fit:cover}.chat-head-copy{min-width:0;display:flex;flex-direction:column;gap:2px}.chat-head-copy b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat-head-copy small{font-size:12px;color:#a7a7b1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat-heading-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}.chat-call-btn,.chat-more-btn{width:43px;height:43px;flex:0 0 43px;border:0;border-radius:50%;background:#292b35;color:#fff;display:grid;place-items:center;font-size:22px}.chat-call-btn{font-size:21px}.chat-more-btn{font-size:27px}.chat-pinned{width:100%;display:flex;align-items:center;gap:10px;padding:10px 13px;border:0;border-bottom:1px solid #ffffff12;background:#242630;color:#f1edf5;text-align:left}.chat-pin-mark{font-size:32px;line-height:1;color:#ad8be1}.chat-pinned-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}.chat-pinned-copy b{font-size:13px;color:#c5a4ee}.chat-pinned-copy small{font-size:12px;color:#a9a5b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat-pin-icon{font-size:23px;color:#a8a4b1}.chat-more-menu{position:absolute;right:10px;top:62px;z-index:20;min-width:190px;padding:6px;border-radius:14px;background:#30313b;box-shadow:0 12px 32px #0008;border:1px solid #ffffff18}.chat-more-menu button{display:block;width:100%;padding:12px;border:0;border-radius:9px;background:transparent;color:#fff;text-align:left;font-size:13px}.chat-more-menu button:active{background:#ffffff16}.chat-panel .chatlog{height:34vh;max-height:360px;min-height:190px}@media(max-width:420px){.chat-heading{gap:7px;padding:8px}.chat-back-btn{width:43px;height:43px;flex-basis:43px}.chat-head-avatar{width:46px;height:46px;flex-basis:46px}.chat-person{gap:7px;padding-right:6px}.chat-head-copy b{font-size:15px}.chat-head-copy small{font-size:11px}.chat-call-btn,.chat-more-btn{width:38px;height:38px;flex-basis:38px}.chat-heading-actions{gap:4px}.chat-pinned{padding:8px 10px}}
+
+/* HARD OVERRIDE — Telegram chat header must replace the legacy chat title row. */
+#chat.active>.back,
+#chat.active>.section-head{display:none!important}
+#chat.active>.chat-panel{
+ display:flex!important;flex-direction:column!important;
+ width:100%!important;min-width:0!important;
+ margin:0!important;padding:0!important;border:0!important;
+ border-radius:0!important;overflow:hidden!important;
+}
+#chat.active .chat-heading{
+ display:flex!important;position:relative!important;top:auto!important;
+ z-index:12!important;flex:0 0 auto!important;
+ width:100%!important;min-height:66px!important;
+ align-items:center!important;justify-content:space-between!important;
+ gap:8px!important;padding:8px 10px!important;
+ background:#202b36!important;border:0!important;
+ border-bottom:1px solid #ffffff12!important;
+}
+#chat.active .chat-back-btn{display:grid!important;flex:0 0 40px!important;width:40px!important;height:40px!important}
+#chat.active .chat-person{display:flex!important;flex:1 1 auto!important;min-width:0!important;background:transparent!important;padding:3px!important}
+#chat.active .chat-head-avatar{display:grid!important;flex:0 0 44px!important;width:44px!important;height:44px!important}
+#chat.active .chat-head-copy{display:flex!important;min-width:0!important}
+#chat.active .chat-heading-actions{display:flex!important;flex:0 0 auto!important;align-items:center!important}
+#chat.active .chat-call-btn,
+#chat.active .chat-more-btn{display:grid!important;visibility:visible!important;opacity:1!important}
+#chat.active .chat-pinned{
+ display:flex!important;flex:0 0 auto!important;width:100%!important;
+ min-height:54px!important;padding:7px 13px!important;
+ background:#202b36!important;border:0!important;
+ border-bottom:1px solid #ffffff12!important;
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
