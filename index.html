@@ -364,6 +364,9 @@ body.keyboard-open .nav{display:none!important}
 .profile-view{background:#101820;color:#f4f7fa;min-height:100dvh;padding-bottom:34px}.profile-cover{text-align:center;padding:30px 18px 22px;background:linear-gradient(180deg,#202c37,#17212b);margin:0 0 14px}.profile-photo{width:132px;height:132px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#344b5d,#1b2731);border:3px solid #526778;box-shadow:0 8px 30px #0005;font-size:48px;color:#d6e5f1}.profile-photo img{width:100%;height:100%;object-fit:cover}.profile-cover h1{font-size:27px;margin:0 0 6px}.profile-status{font-size:14px;color:#9eacb8}.profile-switch{display:flex;justify-content:center;gap:7px;margin-top:20px}.profile-switch button{border:1px solid #ffffff1a;border-radius:12px;padding:9px 13px;background:#202b36;color:#cbd5df}.profile-switch button.active{background:#526879;color:white}.profile-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:0 14px 18px}.profile-actions button{border:0;border-radius:15px;background:#202b36;color:#fff;padding:13px 3px;display:flex;flex-direction:column;align-items:center;gap:7px}.profile-actions button span{font-size:22px}.profile-actions button b{font-size:12px}.profile-info{margin:0 14px 16px;border-radius:18px;background:#202b36;padding:4px 16px}.profile-info-row{display:flex;flex-direction:column;gap:4px;padding:13px 0;border-bottom:1px solid #ffffff0c}.profile-info-row:last-child{border:0}.profile-info-row span,.profile-editor label{font-size:12px;color:#91a0ad}.profile-info-row b{font-size:15px;font-weight:500;overflow-wrap:anywhere}.profile-editor{margin:0 14px;background:#202b36;border-color:#ffffff16}.profile-editor label{display:block;margin:12px 0 6px}.profile-editor textarea{min-height:70px}.profile-edit-actions{margin-top:12px;flex-wrap:wrap}.profile-edit-actions>*{flex:1;min-width:125px}.profile-footnote{text-align:center;color:#91a0ad;font-size:12px;padding:22px 12px}
 \n.nav-profile-icon{display:inline-grid;place-items:center;width:19px;height:19px;border:1.5px solid currentColor;border-radius:50%;font-size:9px;line-height:1;vertical-align:middle}.nav button[data-go="profile"]{font-weight:750}.nav button[data-go="profile"].active{color:#ffc1da}\n
 .chat-heading-actions{display:flex;align-items:center;gap:10px}.chat-call-btn{width:42px;height:42px;flex:0 0 42px;border:1px solid #ffffff20;border-radius:50%;background:linear-gradient(145deg,#312743,#211c30);color:#f5d7e7;font-size:21px;display:grid;place-items:center;opacity:.82}.chat-call-btn:disabled{cursor:default;opacity:.72}@media(max-width:420px){.chat-heading{padding:12px}.chat-heading-actions{gap:7px}.chat-call-btn{width:39px;height:39px;flex-basis:39px}.chat-secure{font-size:8px;padding:5px 6px}}
+
+/* Telegram-like chat header */
+#chat>.panel.chat-panel{position:relative}.chat-heading{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:10px;min-height:70px;padding:9px 12px;background:#20232c;border-bottom:1px solid #ffffff10}.chat-back-btn{width:48px;height:48px;flex:0 0 48px;border:0;border-radius:50%;background:#292b35;color:#fff;font-size:38px;line-height:1;display:grid;place-items:center;padding:0 0 5px}.chat-person{min-width:0;flex:1;display:flex;align-items:center;gap:10px;text-align:left;border:0;border-radius:28px;background:#292b35;color:#f5f5f7;padding:5px 10px 5px 5px}.chat-head-avatar{width:52px;height:52px;flex:0 0 52px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#465466,#1c2733);color:white;font-size:22px;font-weight:650}.chat-head-avatar img{width:100%;height:100%;object-fit:cover}.chat-head-copy{min-width:0;display:flex;flex-direction:column;gap:2px}.chat-head-copy b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat-head-copy small{font-size:12px;color:#a7a7b1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat-heading-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}.chat-call-btn,.chat-more-btn{width:43px;height:43px;flex:0 0 43px;border:0;border-radius:50%;background:#292b35;color:#fff;display:grid;place-items:center;font-size:22px}.chat-call-btn{font-size:21px}.chat-more-btn{font-size:27px}.chat-pinned{width:100%;display:flex;align-items:center;gap:10px;padding:10px 13px;border:0;border-bottom:1px solid #ffffff12;background:#242630;color:#f1edf5;text-align:left}.chat-pin-mark{font-size:32px;line-height:1;color:#ad8be1}.chat-pinned-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}.chat-pinned-copy b{font-size:13px;color:#c5a4ee}.chat-pinned-copy small{font-size:12px;color:#a9a5b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat-pin-icon{font-size:23px;color:#a8a4b1}.chat-more-menu{position:absolute;right:10px;top:62px;z-index:20;min-width:190px;padding:6px;border-radius:14px;background:#30313b;box-shadow:0 12px 32px #0008;border:1px solid #ffffff18}.chat-more-menu button{display:block;width:100%;padding:12px;border:0;border-radius:9px;background:transparent;color:#fff;text-align:left;font-size:13px}.chat-more-menu button:active{background:#ffffff16}.chat-panel .chatlog{height:34vh;max-height:360px;min-height:190px}@media(max-width:420px){.chat-heading{gap:7px;padding:8px}.chat-back-btn{width:43px;height:43px;flex-basis:43px}.chat-head-avatar{width:46px;height:46px;flex-basis:46px}.chat-person{gap:7px;padding-right:6px}.chat-head-copy b{font-size:15px}.chat-head-copy small{font-size:11px}.chat-call-btn,.chat-more-btn{width:38px;height:38px;flex-basis:38px}.chat-heading-actions{gap:4px}.chat-pinned{padding:8px 10px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -857,9 +860,14 @@ body.keyboard-open #chat.active .chat-composer{
 </section>
 
 <section id="chat" class="view">
- <button class="back" data-go="home">← На главную</button><div class="section-head"><h2>💬 Сообщения</h2><span class="pill">общее облако A&M</span></div>
  <div class="panel chat-panel">
-  <div class="chat-heading"><div class="chat-heading-person"><b>Ваш диалог</b><small>Только вы вдвоём 💗</small></div><div class="chat-heading-actions"><span class="chat-secure">A&M · PRIVATE</span><button class="chat-call-btn" type="button" disabled aria-label="Звонки скоро появятся" title="Звонки появятся позже">☎</button></div></div>
+  <div class="chat-heading">
+   <button class="chat-back-btn" type="button" data-go="home" aria-label="Назад">‹</button>
+   <button class="chat-person" type="button" id="chatProfileBtn" aria-label="Открыть профиль собеседника"><span class="chat-head-avatar" id="chatHeadAvatar">А</span><span class="chat-head-copy"><b id="chatHeadName">Адеми</b><small id="chatHeadStatus">ваш личный чат A&amp;M</small></span></button>
+   <div class="chat-heading-actions"><button class="chat-call-btn" type="button" disabled aria-label="Звонки скоро появятся" title="Звонки появятся позже">☎</button><button class="chat-more-btn" type="button" id="chatMoreBtn" aria-label="Меню чата">⋮</button></div>
+   <div class="chat-more-menu" id="chatMoreMenu" hidden><button type="button" data-chat-menu="profile">Профиль собеседника</button><button type="button" data-chat-menu="mine">Мой профиль</button><button type="button" data-chat-menu="home">На главную</button></div>
+  </div>
+  <button class="chat-pinned" type="button" id="chatPinnedBtn"><span class="chat-pin-mark">▏</span><span class="chat-pinned-copy"><b>Закреплённое сообщение</b><small id="chatPinnedPreview">Важное для вас двоих · A&amp;M</small></span><span class="chat-pin-icon">⌁</span></button>
   <div id="stickerTray" class="sticker-tray" hidden>
    <div class="sticker-tabs" role="tablist" aria-label="Панель вложений">
     <button type="button" class="sticker-tab active" data-sticker-tab="emoji">☺ Эмодзи</button>
@@ -1141,6 +1149,11 @@ $('#profileSaveBtn').addEventListener('click',async()=>{
  finally{button.disabled=false;button.textContent='Сохранить'}
 });
 
+
+document.getElementById("chatProfileBtn")?.addEventListener("click",()=>{profileViewingName=profileOtherName();go("profile")});
+document.getElementById("chatMoreBtn")?.addEventListener("click",()=>{const menu=document.getElementById("chatMoreMenu");if(menu)menu.hidden=!menu.hidden});
+document.getElementById("chatMoreMenu")?.addEventListener("click",e=>{const action=e.target.closest("[data-chat-menu]")?.dataset.chatMenu;if(!action)return;document.getElementById("chatMoreMenu").hidden=true;if(action==="home")go("home");else{profileViewingName=action==="mine"?currentDisplayName:profileOtherName();go("profile")}});
+document.getElementById("chatPinnedBtn")?.addEventListener("click",()=>{const preview=document.getElementById("chatPinnedPreview");if(preview)preview.textContent="Закрепление сообщений добавим следующим этапом."});
 function go(id){
  if(id==='personal')id='photos';
  // Do not auto-open the Android keyboard when entering the chat.
@@ -1175,6 +1188,12 @@ async function signedStickerUrl(path){
  const {data:result,error}=await sb.storage.from('couple-media').createSignedUrl(path,3600);
  if(error)throw error;
  stickerUrlCache.set(path,result.signedUrl);return result.signedUrl;
+}
+
+async function renderChatHeader(){
+ const partner=profileOtherName(),record=profileRecord(partner),avatar=document.getElementById("chatHeadAvatar"),name=document.getElementById("chatHeadName");
+ if(name)name.textContent=record.name||partner;
+ if(avatar){avatar.textContent=(record.name||partner).trim().slice(0,1).toUpperCase()||"♡";if(record.photoPath){try{const url=await signedStickerUrl(record.photoPath);if(avatar.isConnected)avatar.innerHTML='<img alt="Фото профиля" src="'+url+'">'}catch(e){console.warn("Chat avatar:",e.message)}}}
 }
 function renderChat(options={}){
  const log=$('#chatlog');if(!log)return;
@@ -1348,7 +1367,7 @@ async function uploadCloudMedia(file,kind){
  if(rowError){await sb.storage.from('couple-media').remove([path]);throw rowError}
  return path;
 }
-function renderAll(){renderCounter();renderChat();renderNotes();renderDates();renderNextEvent();renderPhotos();$('#startDate').value=data.startDate}
+function renderAll(){renderCounter();renderChatHeader();renderChat();renderNotes();renderDates();renderNextEvent();renderPhotos();$('#startDate').value=data.startDate}
 $('#chatForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const input=$('#chatInput'),button=$('#chatForm button[type="submit"]');
